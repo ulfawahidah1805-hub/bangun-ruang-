@@ -1,0 +1,4068 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Bangun Ruang - MPI Matematika Kelas IX SMP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & PALET WARNA HARMONIS (Biru, Ungu, Turquoise, Putih, Oranye)
+       ========================================================================== */
+    :root {
+      --primary-blue: #2563eb;
+      --primary-blue-dark: #1e3a8a;
+      --primary-blue-light: #dbeafe;
+      --purple: #7c3aed;
+      --purple-dark: #4c1d95;
+      --purple-light: #ede9fe;
+      --turquoise: #0d9488;
+      --turquoise-bright: #14b8a6;
+      --turquoise-light: #ccfbf1;
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --orange-light: #ffedd5;
+      --white: #ffffff;
+      --bg-app: #f4f8ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #cbd5e1;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px rgba(37, 99, 235, 0.12);
+      --shadow-lg: 0 20px 44px rgba(76, 29, 149, 0.18);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+      --font-main: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: var(--font-main);
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.09) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(124, 58, 237, 0.09) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(20, 184, 166, 0.09) 0px, transparent 55%),
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    /* ==========================================================================
+       2. TOP BAR AUDIO & NAVIGASI GLOBAL
+       ========================================================================== */
+    .global-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1.5px solid rgba(203, 213, 225, 0.7);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--primary-blue-dark);
+      font-size: 1.02rem;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary-blue), var(--purple));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary-blue), var(--purple));
+      color: var(--white);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .audio-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-audio {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid #e2e8f0;
+      background: var(--white);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .btn-audio:hover {
+      border-color: var(--primary-blue);
+      background: var(--primary-blue-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-audio.active {
+      background: linear-gradient(135deg, var(--turquoise), var(--turquoise-bright));
+      color: var(--white);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
+
+    .btn-audio.muted {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    .rate-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--purple-light);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--purple);
+    }
+
+    .rate-control select {
+      border: none;
+      background: transparent;
+      color: var(--purple);
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* ==========================================================================
+       3. SISTEM HALAMAN & ANIMASI 3D INTERAKTIF
+       ========================================================================== */
+    .app-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .screen {
+      display: none;
+      animation: screenFadeSlide 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes screenFadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes float3D {
+      0%, 100% { transform: translateY(0px) rotateY(0deg) rotateZ(0deg); }
+      50% { transform: translateY(-10px) rotateY(14deg) rotateZ(2deg); }
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 6px 20px rgba(249, 115, 22, 0.45), 0 0 0 0 rgba(249, 115, 22, 0.45); }
+      50% { box-shadow: 0 10px 26px rgba(249, 115, 22, 0.55), 0 0 0 14px rgba(249, 115, 22, 0); }
+    }
+
+    @keyframes profWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-16deg); }
+      50% { transform: rotate(10deg); }
+      75% { transform: rotate(-12deg); }
+    }
+
+    @keyframes profBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    .prof-eye {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: profBlink 4.2s infinite;
+    }
+
+    .prof-hand-wave {
+      transform-origin: 48px 162px;
+      animation: profWave 2.6s ease-in-out infinite;
+    }
+
+    .prof-stage.speaking .prof-mouth {
+      animation: mouthTalk 0.28s infinite alternate;
+    }
+
+    @keyframes mouthTalk {
+      from { transform: scaleY(0.7); }
+      to { transform: scaleY(1.45); }
+    }
+
+    /* ==========================================================================
+       4. KOMPONEN UMUM (TOMBOL, KARTU, HEADER HALAMAN)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      color: var(--white);
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(249, 115, 22, 0.48);
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, var(--primary-blue), var(--purple));
+      color: var(--white);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-blue:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.38);
+    }
+
+    .btn-turquoise {
+      background: linear-gradient(135deg, var(--turquoise), var(--turquoise-bright));
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+    }
+
+    .btn-turquoise:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--primary-blue-dark);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-blue-light);
+      border-color: var(--primary-blue);
+      transform: translateY(-1px);
+    }
+
+    .btn-speaker {
+      background: linear-gradient(135deg, var(--turquoise-light), #e0f2fe);
+      color: var(--primary-blue-dark);
+      border: 1.5px solid #5eead4;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.22s;
+    }
+
+    .btn-speaker:hover {
+      background: var(--turquoise);
+      color: var(--white);
+      transform: translateY(-1px);
+    }
+
+    .page-header {
+      background: linear-gradient(125deg, #1e3a8a 0%, #4c1d95 55%, #0f766e 100%);
+      color: var(--white);
+      padding: 22px 26px;
+      border-radius: var(--radius-lg);
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::after {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 70%);
+      top: -90px;
+      right: -40px;
+      pointer-events: none;
+    }
+
+    .page-header h1 {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .page-header p {
+      font-size: 0.92rem;
+      opacity: 0.92;
+      margin-top: 3px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      margin-bottom: 18px;
+      transition: box-shadow 0.25s ease;
+    }
+
+    .card-title {
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: var(--primary-blue-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       5. HALAMAN PEMBUKA (SPLASH / HERO DENGAN 3D SHOWCASE & PROF INTERAKTIF)
+       ========================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, #172554 0%, #3b0764 52%, #115e59 100%);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 4vw, 44px);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .hero-bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(45px);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 30px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    .school-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.05rem, 4.5vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.8px;
+      margin-bottom: 10px;
+      background: linear-gradient(to right, #ffffff, #bae6fd, #fef08a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.22rem);
+      font-weight: 700;
+      color: #5eead4;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .hero-meta {
+      font-size: 0.96rem;
+      color: #e0e7ff;
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-actions {
+        justify-content: center;
+      }
+    }
+
+    .btn-start-pulse {
+      animation: pulseGlow 2.2s infinite;
+      font-size: 1.05rem;
+      padding: 14px 28px;
+      border-radius: 14px;
+    }
+
+    .hero-shapes-showcase {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 12px;
+      margin-top: 8px;
+      perspective: 600px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-shapes-showcase {
+        justify-content: center;
+      }
+    }
+
+    .shape-chip {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(6px);
+      border-radius: 16px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease;
+      animation: float3D 4.2s ease-in-out infinite;
+    }
+
+    .shape-chip:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-6px) scale(1.06);
+    }
+
+    .shape-chip:nth-child(2) { animation-delay: 0.5s; }
+    .shape-chip:nth-child(3) { animation-delay: 1s; }
+    .shape-chip:nth-child(4) { animation-delay: 1.5s; }
+    .shape-chip:nth-child(5) { animation-delay: 2s; }
+
+    /* Kartu Karakter Profesor Matematika Interaktif */
+    .prof-stage {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      position: relative;
+    }
+
+    .prof-stage:hover {
+      transform: translateY(-4px);
+      border-color: #fde047;
+    }
+
+    .prof-interact-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(249, 115, 22, 0.9);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .speech-bubble {
+      background: var(--white);
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 0.89rem;
+      font-weight: 600;
+      margin-top: 10px;
+      position: relative;
+      box-shadow: var(--shadow-md);
+      text-align: left;
+      border-left: 4px solid var(--orange);
+    }
+
+    /* ==========================================================================
+       6. MENU UTAMA (7 KARTU MENU INTERAKTIF MODERN)
+       ========================================================================== */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    .menu-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 24px 22px;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-blue), var(--purple), var(--turquoise));
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      border-color: #93c5fd;
+    }
+
+    .menu-card:hover::before {
+      opacity: 1;
+    }
+
+    .menu-icon-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      color: var(--white);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+      transition: transform 0.25s ease;
+    }
+
+    .menu-card:hover .menu-icon-wrap {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .menu-card h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary-blue-dark);
+      margin-bottom: 6px;
+    }
+
+    .menu-card p {
+      font-size: 0.89rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .menu-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary-blue);
+      align-self: flex-start;
+    }
+
+    /* ==========================================================================
+       7. MENU MATERI (6 SUBBAB + ILUSTRASI 3D SVG BERKUALITAS TINGGI)
+       ========================================================================== */
+    .bab-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .bab-tab {
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--white);
+      color: var(--primary-blue-dark);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.22s;
+    }
+
+    .bab-tab:hover {
+      border-color: var(--primary-blue);
+      background: #eff6ff;
+    }
+
+    .bab-tab.active {
+      background: linear-gradient(135deg, var(--primary-blue), var(--purple));
+      color: var(--white);
+      border-color: transparent;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.24);
+    }
+
+    .bab-panel {
+      display: none;
+      animation: screenFadeSlide 0.35s ease;
+    }
+
+    .bab-panel.active {
+      display: block;
+    }
+
+    .shape-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    .shape-card-3d {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .shape-card-3d:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .svg-stage-3d {
+      background: radial-gradient(circle at center, #f8fafc 0%, #eff6ff 100%);
+      border-radius: 14px;
+      padding: 8px;
+      margin: 10px 0;
+      border: 1px solid #e2e8f0;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+      border-left: 5px solid var(--purple);
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+
+    .formula-math {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-blue-dark);
+      font-family: 'Cambria Math', 'Plus Jakarta Sans', serif;
+      margin: 4px 0;
+    }
+
+    .example-box {
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    .net-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      margin: 10px 0;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       8. MENU SIMULASI INTERAKTIF 3D & JARING-JARING
+       ========================================================================== */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sim-canvas-wrap {
+      background: radial-gradient(circle at center, #ffffff 0%, #dbeafe 100%);
+      border-radius: var(--radius-md);
+      border: 2px solid #93c5fd;
+      position: relative;
+      overflow: hidden;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 14px rgba(37, 99, 235, 0.08);
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #simCanvas:active {
+      cursor: grabbing;
+    }
+
+    .sim-overlay-hint {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .slider-group {
+      margin-bottom: 12px;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-blue-dark);
+      margin-bottom: 4px;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--orange);
+      cursor: pointer;
+    }
+
+    .calc-result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .calc-pill {
+      background: linear-gradient(135deg, var(--primary-blue-dark), var(--purple));
+      color: var(--white);
+      padding: 13px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .calc-pill.teal {
+      background: linear-gradient(135deg, var(--turquoise), #0284c7);
+    }
+
+    .calc-pill span {
+      display: block;
+      font-size: 0.78rem;
+      opacity: 0.92;
+    }
+
+    .calc-pill strong {
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       9. TABEL & FORM INPUT (PRAKTIKUM & LKPD)
+       ========================================================================== */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+
+    .data-table th, .data-table td {
+      border: 1.5px solid #cbd5e1;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--primary-blue-light);
+      color: var(--primary-blue-dark);
+      font-weight: 800;
+    }
+
+    .input-field, .textarea-field {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus, .textarea-field:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+      background: #f8fafc;
+    }
+
+    /* ==========================================================================
+       10. MENU GAME & EVALUASI
+       ========================================================================== */
+    .game-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .game-option-btn:hover:not(:disabled) {
+      border-color: var(--primary-blue);
+      background: var(--primary-blue-light);
+      transform: translateX(3px);
+    }
+
+    .game-option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .game-option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .trophy-banner {
+      text-align: center;
+      padding: 26px;
+      background: linear-gradient(135deg, #fef3c7, #ffedd5);
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius-lg);
+      animation: screenFadeSlide 0.4s ease;
+    }
+
+    .eval-nav-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .eval-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--white);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .eval-dot.answered {
+      background: var(--turquoise-light);
+      border-color: var(--turquoise);
+      color: var(--turquoise);
+    }
+
+    .eval-dot.current {
+      background: var(--primary-blue);
+      color: var(--white);
+      border-color: var(--primary-blue);
+      transform: scale(1.06);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 14px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--turquoise), var(--orange));
+      transition: width 0.3s ease;
+    }
+
+    /* ==========================================================================
+       11. MODAL PETUNJUK & TOAST NOTIFIKASI
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      max-width: 620px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: screenFadeSlide 0.28s ease;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 3000;
+      background: linear-gradient(135deg, var(--primary-blue-dark), var(--purple));
+      color: var(--white);
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      max-width: 350px;
+    }
+
+    /* ==========================================================================
+       12. MODE CETAK LKPD (PRINT CSS)
+       ========================================================================== */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #lkpdPrintableArea, #lkpdPrintableArea * {
+        visibility: visible;
+      }
+      #lkpdPrintableArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #evalPrintableArea, #evalPrintableArea * {
+        visibility: visible;
+      }
+      #evalPrintableArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP BAR KONTROL AUDIO & NAVIGASI CEPAT
+       ======================================================================== -->
+  <header class="global-topbar no-print">
+    <div class="brand-mini">
+      <span class="brand-logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      </span>
+      <span>PETUALANGAN BANGUN RUANG</span>
+      <span class="brand-badge">Matematika IX SMP</span>
+    </div>
+
+    <div class="audio-toolbar">
+      <button type="button" id="btnToggleMusic" class="btn-audio" onclick="AudioEngine.toggleMusic()" title="Hidupkan/Matikan Musik Latar">
+        🎵 Musik: OFF
+      </button>
+      <button type="button" id="btnToggleMute" class="btn-audio" onclick="AudioEngine.toggleMute()" title="Bisukan/Aktifkan Semua Suara">
+        🔊 Suara: ON
+      </button>
+      <button type="button" class="btn-audio" onclick="AudioEngine.stopSpeech()" title="Hentikan Narasi">
+        ⏹️ Stop Narasi
+      </button>
+      <div class="rate-control" title="Kecepatan Narasi Suara">
+        <span>⚡ Kecepatan:</span>
+        <select id="speechRateSelect" onchange="AudioEngine.setRate(this.value)">
+          <option value="0.85">0.85x</option>
+          <option value="1.0" selected>1.0x</option>
+          <option value="1.15">1.15x</option>
+          <option value="1.3">1.3x</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- ======================================================================
+         SCREEN 1: HALAMAN PEMBUKA
+         ====================================================================== -->
+    <section id="screen-landing" class="screen active">
+      <div class="hero-card">
+        <div class="hero-bg-orb" style="width:280px;height:280px;background:#38bdf8;top:-70px;left:-60px;"></div>
+        <div class="hero-bg-orb" style="width:300px;height:300px;background:#f97316;bottom:-90px;right:-40px;"></div>
+
+        <div class="hero-grid">
+          <div>
+            <div class="school-pill">🏫 SMP TQ HIDAYATUL MUBTADI-IEN • KELAS IX SMP</div>
+            <h1 class="hero-title">PETUALANGAN BANGUN RUANG</h1>
+            <div class="hero-subtitle">MEDIA PEMBELAJARAN INTERAKTIF MATEMATIKA</div>
+            <p class="hero-meta">
+              Dikembangkan oleh <strong>Ulfa Wahidah, S.Pd.</strong> — Eksplorasi geometri ruang 3D, jaring-jaring interaktif, praktikum digital, permainan edukatif, dan evaluasi mandiri.
+            </p>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary btn-start-pulse" onclick="startAdventure()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                MULAI PETUALANGAN
+              </button>
+              <button type="button" class="btn btn-turquoise" onclick="openModal('modal-petunjuk')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                PETUNJUK
+              </button>
+              <button type="button" class="btn btn-outline" onclick="navigateTo('screen-pengembang')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                PENGEMBANG
+              </button>
+              <button type="button" class="btn btn-blue" onclick="playWelcomeNarration()">
+                🔊 Dengar Sambutan
+              </button>
+            </div>
+
+            <!-- Ilustrasi 3D SVG 5 Bangun Ruang dengan Shading Profesional (Klik untuk intro singkat) -->
+            <div class="hero-shapes-showcase">
+              <div class="shape-chip" onclick="AudioEngine.speak('Prisma: bangun ruang sisi datar dengan alas dan tutup kongruen serta sejajar.')">
+                <svg width="52" height="52" viewBox="0 0 64 64">
+                  <defs>
+                    <linearGradient id="pTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+                    <linearGradient id="pLeft" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
+                    <linearGradient id="pRight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+                  </defs>
+                  <ellipse cx="32" cy="57" rx="20" ry="4" fill="rgba(0,0,0,0.22)"/>
+                  <polygon points="32,6 54,19 32,31 10,19" fill="url(#pTop)"/>
+                  <polygon points="10,19 32,31 32,54 10,42" fill="url(#pLeft)"/>
+                  <polygon points="54,19 32,31 32,54 54,42" fill="url(#pRight)"/>
+                </svg>
+                <span>Prisma</span>
+              </div>
+
+              <div class="shape-chip" onclick="AudioEngine.speak('Tabung: bangun ruang sisi lengkung dengan alas dan tutup lingkaran yang sama besar.')">
+                <svg width="52" height="52" viewBox="0 0 64 64">
+                  <defs>
+                    <linearGradient id="tBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f766e"/><stop offset="35%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#115e59"/></linearGradient>
+                  </defs>
+                  <ellipse cx="32" cy="57" rx="19" ry="4" fill="rgba(0,0,0,0.22)"/>
+                  <path d="M14,17 L14,46 A18,7.5 0 0,0 50,46 L50,17 Z" fill="url(#tBody)"/>
+                  <ellipse cx="32" cy="17" rx="18" ry="7.5" fill="#99f6e4" stroke="#0d9488" stroke-width="1"/>
+                </svg>
+                <span>Tabung</span>
+              </div>
+
+              <div class="shape-chip" onclick="AudioEngine.speak('Bola: bangun ruang sisi lengkung sempurna yang tidak memiliki rusuk maupun titik sudut.')">
+                <svg width="52" height="52" viewBox="0 0 64 64">
+                  <defs>
+                    <radialGradient id="gradBallHero" cx="32%" cy="28%" r="68%">
+                      <stop offset="0%" stop-color="#fef9c3"/>
+                      <stop offset="30%" stop-color="#fb923c"/>
+                      <stop offset="75%" stop-color="#ea580c"/>
+                      <stop offset="100%" stop-color="#7c2d12"/>
+                    </radialGradient>
+                  </defs>
+                  <ellipse cx="32" cy="57" rx="18" ry="4" fill="rgba(0,0,0,0.22)"/>
+                  <circle cx="32" cy="31" r="22" fill="url(#gradBallHero)"/>
+                  <ellipse cx="32" cy="31" rx="22" ry="7" fill="none" stroke="rgba(255,255,255,0.5)" stroke-dasharray="3,2"/>
+                </svg>
+                <span>Bola</span>
+              </div>
+
+              <div class="shape-chip" onclick="AudioEngine.speak('Limas: bangun ruang yang sisi tegaknya berbentuk segitiga dan bertemu pada satu titik puncak.')">
+                <svg width="52" height="52" viewBox="0 0 64 64">
+                  <defs>
+                    <linearGradient id="lLeft" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d8b4fe"/><stop offset="100%" stop-color="#9333ea"/></linearGradient>
+                    <linearGradient id="lRight" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9333ea"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient>
+                  </defs>
+                  <ellipse cx="32" cy="57" rx="20" ry="4" fill="rgba(0,0,0,0.22)"/>
+                  <polygon points="32,8 10,45 32,54" fill="url(#lLeft)"/>
+                  <polygon points="32,8 32,54 54,45" fill="url(#lRight)"/>
+                </svg>
+                <span>Limas</span>
+              </div>
+
+              <div class="shape-chip" onclick="AudioEngine.speak('Kerucut: bangun ruang sisi lengkung beralas lingkaran dengan satu titik puncak.')">
+                <svg width="52" height="52" viewBox="0 0 64 64">
+                  <defs>
+                    <linearGradient id="kBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#be123c"/><stop offset="38%" stop-color="#fda4af"/><stop offset="100%" stop-color="#881337"/></linearGradient>
+                  </defs>
+                  <ellipse cx="32" cy="57" rx="19" ry="4" fill="rgba(0,0,0,0.22)"/>
+                  <path d="M32,8 L13,47 A19,7.5 0 0,0 51,47 Z" fill="url(#kBody)"/>
+                  <ellipse cx="32" cy="47" rx="19" ry="7.5" fill="#fb7185"/>
+                </svg>
+                <span>Kerucut</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Karakter Profesor Matematika 3D Interaktif -->
+          <div class="prof-stage" id="profStageCard" onclick="interactWithProfessor()" title="Klik Prof. GeoMatika untuk menyapa dan mendapatkan tips geometri!">
+            <div class="prof-interact-badge">✨ Klik Prof. GeoMatika untuk Tips & Sapaan!</div>
+            <svg width="176" height="180" viewBox="0 0 200 210" style="margin:0 auto;display:block;">
+              <defs>
+                <radialGradient id="profFace" cx="40%" cy="35%" r="60%">
+                  <stop offset="0%" stop-color="#ffedd5"/>
+                  <stop offset="100%" stop-color="#fdba74"/>
+                </radialGradient>
+                <linearGradient id="profCoat" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#dbeafe"/>
+                </linearGradient>
+              </defs>
+              <!-- Jas Profesor -->
+              <path d="M45,195 C45,148 70,135 100,135 C130,135 155,148 155,195 Z" fill="url(#profCoat)" stroke="#93c5fd" stroke-width="2"/>
+              <!-- Dasi Oranye -->
+              <polygon points="100,138 92,155 100,185 108,155" fill="#f97316"/>
+              <!-- Leher -->
+              <rect x="88" y="116" width="24" height="22" rx="8" fill="#fed7aa"/>
+              <!-- Rambut Belakang -->
+              <circle cx="62" cy="78" r="18" fill="#e2e8f0"/>
+              <circle cx="138" cy="78" r="18" fill="#e2e8f0"/>
+              <!-- Kepala -->
+              <circle cx="100" cy="82" r="42" fill="url(#profFace)"/>
+              <!-- Topi Toga Akademik -->
+              <polygon points="100,16 154,36 100,52 46,36" fill="#1e3a8a"/>
+              <rect x="74" y="42" width="52" height="12" rx="4" fill="#312e81"/>
+              <line x1="146" y1="38" x2="146" y2="66" stroke="#facc15" stroke-width="3"/>
+              <circle cx="146" cy="68" r="4" fill="#facc15"/>
+              <!-- Kacamata Bulat -->
+              <circle cx="84" cy="82" r="13" fill="#ffffff" stroke="#1e3a8a" stroke-width="3"/>
+              <circle cx="116" cy="82" r="13" fill="#ffffff" stroke="#1e3a8a" stroke-width="3"/>
+              <line x1="97" y1="82" x2="103" y2="82" stroke="#1e3a8a" stroke-width="3"/>
+              <circle class="prof-eye" cx="85" cy="82" r="4.5" fill="#0f172a"/>
+              <circle class="prof-eye" cx="115" cy="82" r="4.5" fill="#0f172a"/>
+              <!-- Kumis & Mulut Interaktif -->
+              <path d="M84,101 Q100,94 116,101" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" fill="none"/>
+              <path class="prof-mouth" d="M88,108 Q100,118 112,108" stroke="#9a3412" stroke-width="3.2" stroke-linecap="round" fill="none" style="transform-origin:100px 111px;"/>
+              <!-- Tangan Melambai & Kubus 3D -->
+              <g class="prof-hand-wave">
+                <circle cx="44" cy="162" r="13" fill="#fed7aa"/>
+                <polygon points="34,132 48,125 62,132 48,139" fill="#5eead4"/>
+                <polygon points="34,132 48,139 48,154 34,147" fill="#14b8a6"/>
+                <polygon points="62,132 48,139 48,154 62,147" fill="#0f766e"/>
+              </g>
+            </svg>
+            <div style="font-weight:800;font-size:1.05rem;color:#fef08a;">Prof. GeoMatika</div>
+            <div class="speech-bubble" id="profSpeechBubble">
+              "Halo, selamat datang di <strong>Petualangan Bangun Ruang</strong>! Mari kita belajar matematika dengan cara yang menyenangkan. Siapkan dirimu untuk menjadi ahli geometri!"
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 2: MENU UTAMA (7 MENU DENGAN IKON VEKTOR MODERN)
+         ====================================================================== -->
+    <section id="screen-menu" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>🧭 MENU UTAMA PETUALANGAN</h1>
+          <p>Pilih stasiun belajar bersama Prof. GeoMatika • Kelas IX SMP TQ Hidayatul Mubtadi-ien</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Silakan pilih salah satu dari tujuh menu utama: Materi, Simulasi, Praktikum, Game, LKPD, Evaluasi, atau Pengembang.')">
+            🔊 Panduan Menu
+          </button>
+          <button type="button" class="btn btn-outline" onclick="navigateTo('screen-landing')">
+            🏠 Halaman Pembuka
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <div class="menu-card" onclick="navigateTo('screen-materi')">
+          <div>
+            <div class="menu-icon-wrap" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <h3>1. MATERI</h3>
+            <p>6 Bab lengkap: Mengenal bangun ruang, jaring-jaring, luas permukaan, volume, penerapan, dan skala.</p>
+          </div>
+          <span class="menu-tag">TP G1, P3, P4, P5, P6, P7</span>
+        </div>
+
+        <div class="menu-card" onclick="navigateTo('screen-simulasi')">
+          <div>
+            <div class="menu-icon-wrap" style="background:linear-gradient(135deg,#0d9488,#0284c7);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </div>
+            <h3>2. SIMULASI</h3>
+            <p>Putar bangun 3D, buka & tutup animasi jaring-jaring, ubah ukuran, dan hitung rumus otomatis.</p>
+          </div>
+          <span class="menu-tag">Interaktif 3D & Jaring-Jaring</span>
+        </div>
+
+        <div class="menu-card" onclick="navigateTo('screen-praktikum')">
+          <div>
+            <div class="menu-icon-wrap" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6"/><path d="M10 9h4"/><path d="M10 3v6l-4 9a2 2 0 0 0 1.8 2.9h8.4a2 2 0 0 0 1.8-2.9l-4-9V3"/></svg>
+            </div>
+            <h3>3. PRAKTIKUM</h3>
+            <p>5 kegiatan eksplorasi bangun ruang lengkap dengan tabel pengamatan digital & analisis.</p>
+          </div>
+          <span class="menu-tag">5 Kegiatan Laboratorium</span>
+        </div>
+
+        <div class="menu-card" onclick="navigateTo('screen-game')">
+          <div>
+            <div class="menu-icon-wrap" style="background:linear-gradient(135deg,#f97316,#ea580c);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+            </div>
+            <h3>4. GAME</h3>
+            <p>4 permainan seru: Tebak Bangun, Pasangkan Rumus, Puzzle Jaring-Jaring, dan Tantangan Profesor.</p>
+          </div>
+          <span class="menu-tag">Skor, Bintang & Piala</span>
+        </div>
+
+        <div class="menu-card" onclick="navigateTo('screen-lkpd')">
+          <div>
+            <div class="menu-icon-wrap" style="background:linear-gradient(135deg,#0284c7,#0d9488);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h3>5. LKPD</h3>
+            <p>Lembar Kerja Peserta Didik digital yang dapat diisi langsung oleh siswa dan dicetak ke PDF/kertas.</p>
+          </div>
+          <span class="menu-tag">Siap Isi & Cetak</span>
+        </div>
+
+        <div class="menu-card" onclick="navigateTo('screen-evaluasi')">
+          <div>
+            <div class="menu-icon-wrap" style="background:linear-gradient(135deg,#db2777,#7c3aed);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </div>
+            <h3>6. EVALUASI</h3>
+            <p>20 soal pilihan ganda bertingkat dengan penilaian otomatis (0-100), predikat, dan pembahasan lengkap.</p>
+          </div>
+          <span class="menu-tag">20 Soal & Pembahasan</span>
+        </div>
+
+        <div class="menu-card" onclick="navigateTo('screen-pengembang')">
+          <div>
+            <div class="menu-icon-wrap" style="background:linear-gradient(135deg,#1e3a8a,#0d9488);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <h3>7. PENGEMBANG</h3>
+            <p>Profil pengembang MPI Ulfa Wahidah, S.Pd. dan pesan inspiratif pembelajaran matematika.</p>
+          </div>
+          <span class="menu-tag">Profil & Identitas MPI</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3: MENU MATERI (6 SUBBAB LENGKAP)
+         ====================================================================== -->
+    <section id="screen-materi" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>📚 MATERI PEMBELAJARAN BANGUN RUANG</h1>
+          <p>Pelajari konsep geometri ruang secara sistematis dari dasar hingga perubahan proporsional</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="navigateTo('screen-menu')">⬅️ Menu Utama</button>
+      </div>
+
+      <!-- Navigasi 6 Bab -->
+      <div class="bab-tabs">
+        <button type="button" class="bab-tab active" onclick="switchBab(1, this)">BAB 1. Mengenal Bangun Ruang</button>
+        <button type="button" class="bab-tab" onclick="switchBab(2, this)">BAB 2. Jaring-Jaring</button>
+        <button type="button" class="bab-tab" onclick="switchBab(3, this)">BAB 3. Luas Permukaan</button>
+        <button type="button" class="bab-tab" onclick="switchBab(4, this)">BAB 4. Volume</button>
+        <button type="button" class="bab-tab" onclick="switchBab(5, this)">BAB 5. Penerapan Sehari-hari</button>
+        <button type="button" class="bab-tab" onclick="switchBab(6, this)">BAB 6. Perubahan Proporsional</button>
+      </div>
+
+      <!-- BAB 1 -->
+      <div id="bab-1" class="bab-panel active">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h2 class="card-title">BAB 1. MENGENAL BANGUN RUANG</h2>
+            <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Bab satu, Mengenal Bangun Ruang. Bangun ruang adalah bangun geometri tiga dimensi yang memiliki panjang, lebar, dan tinggi sehingga mempunyai volume atau isi serta dibatasi oleh sisi-sisi. Unsur utama bangun ruang meliputi sisi, rusuk, dan titik sudut.')">
+              🔊 Dengarkan Penjelasan Bab 1
+            </button>
+          </div>
+          <p><strong>Bangun ruang</strong> adalah objek geometri tiga dimensi (3D) yang memiliki ukuran panjang, lebar, dan tinggi (atau ketebalan), sehingga memiliki ruang/isi (volume) dan dibatasi oleh himpunan titik-titik pada permukaannya.</p>
+          <div class="formula-box">
+            <strong>Unsur-Unsur Utama Bangun Ruang:</strong>
+            <ul style="margin-left:20px;margin-top:6px;">
+              <li><strong>Sisi (Bidang):</strong> Daerah permukaan datar atau lengkung yang membatasi bagian dalam dan luar bangun ruang.</li>
+              <li><strong>Rusuk:</strong> Garis pertemuan (perpotongan) antara dua sisi pada bangun ruang.</li>
+              <li><strong>Titik Sudut:</strong> Titik perpotongan antara tiga rusuk atau lebih.</li>
+            </ul>
+          </div>
+
+          <div class="shape-cards-grid">
+            <!-- Prisma -->
+            <div class="card shape-card-3d" style="margin-bottom:0;border-top:4px solid #2563eb;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h4>1. PRISMA (Prisma Segitiga)</h4>
+                <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Prisma adalah bangun ruang sisi datar yang memiliki sepasang sisi sejajar dan kongruen sebagai alas dan tutup, serta sisi tegak berbentuk persegi panjang atau jajargenjang. Prisma segitiga memiliki 5 sisi, 9 rusuk, dan 6 titik sudut.')">🔊</button>
+              </div>
+              <div class="svg-stage-3d">
+                <svg width="100%" height="120" viewBox="0 0 200 120">
+                  <defs>
+                    <linearGradient id="mPrisma1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient>
+                    <linearGradient id="mPrisma2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+                  </defs>
+                  <ellipse cx="100" cy="108" rx="64" ry="7" fill="rgba(30,58,138,0.12)"/>
+                  <polygon points="55,18 145,18 162,40 38,40" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.8"/>
+                  <polygon points="38,40 100,20 100,88 38,100" fill="url(#mPrisma1)" stroke="#1d4ed8" stroke-width="1.8"/>
+                  <polygon points="162,40 100,20 100,88 162,100" fill="url(#mPrisma2)" stroke="#1e3a8a" stroke-width="1.8"/>
+                  <line x1="38" y1="100" x2="162" y2="100" stroke="#1e3a8a" stroke-width="2"/>
+                </svg>
+              </div>
+              <p style="font-size:0.88rem;"><strong>Ciri-ciri Prisma Segitiga:</strong> Alas & tutup kongruen dan sejajar, sisi tegak berbentuk persegi panjang. Memiliki <strong>5 sisi, 9 rusuk, dan 6 titik sudut</strong>. (Untuk prisma segi-n: sisi = n+2, rusuk = 3n, titik sudut = 2n).</p>
+            </div>
+
+            <!-- Tabung -->
+            <div class="card shape-card-3d" style="margin-bottom:0;border-top:4px solid #0d9488;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h4>2. TABUNG (Silinder)</h4>
+                <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Tabung adalah bangun ruang sisi lengkung yang dibentuk oleh dua buah lingkaran sejajar yang kongruen sebagai alas dan tutup, serta sebuah selimut lengkung. Tabung memiliki 3 sisi, 2 rusuk lengkung, dan tidak memiliki titik sudut.')">🔊</button>
+              </div>
+              <div class="svg-stage-3d">
+                <svg width="100%" height="120" viewBox="0 0 200 120">
+                  <defs>
+                    <linearGradient id="mTabung" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f766e"/><stop offset="35%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#115e59"/></linearGradient>
+                  </defs>
+                  <ellipse cx="100" cy="106" rx="46" ry="8" fill="rgba(15,118,110,0.14)"/>
+                  <path d="M60,24 L60,92 A40,13 0 0,0 140,92 L140,24 Z" fill="url(#mTabung)" stroke="#0f766e" stroke-width="1.8"/>
+                  <ellipse cx="100" cy="24" rx="40" ry="13" fill="#99f6e4" stroke="#0f766e" stroke-width="1.8"/>
+                  <line x1="100" y1="24" x2="140" y2="24" stroke="#0f172a" stroke-dasharray="3,2"/>
+                  <line x1="100" y1="24" x2="100" y2="92" stroke="#0f172a" stroke-dasharray="3,2"/>
+                  <text x="116" y="20" font-size="11" font-weight="bold" fill="#0f172a">r</text>
+                  <text x="104" y="62" font-size="11" font-weight="bold" fill="#ffffff">t</text>
+                </svg>
+              </div>
+              <p style="font-size:0.88rem;"><strong>Ciri-ciri Tabung:</strong> Memiliki <strong>3 sisi</strong> (alas lingkaran, tutup lingkaran, selimut lengkung), <strong>2 rusuk lengkung</strong>, dan <strong>0 titik sudut</strong>.</p>
+            </div>
+
+            <!-- Bola -->
+            <div class="card shape-card-3d" style="margin-bottom:0;border-top:4px solid #f97316;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h4>3. BOLA</h4>
+                <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Bola adalah bangun ruang sisi lengkung yang dibentuk oleh tak hingga lingkaran berjari-jari sama yang berpusat pada satu titik pusat. Bola hanya memiliki 1 sisi lengkung, 0 rusuk, dan 0 titik sudut.')">🔊</button>
+              </div>
+              <div class="svg-stage-3d">
+                <svg width="100%" height="120" viewBox="0 0 200 120">
+                  <defs>
+                    <radialGradient id="b1Ball" cx="32%" cy="28%" r="68%">
+                      <stop offset="0%" stop-color="#fef9c3"/>
+                      <stop offset="40%" stop-color="#fb923c"/>
+                      <stop offset="80%" stop-color="#ea580c"/>
+                      <stop offset="100%" stop-color="#7c2d12"/>
+                    </radialGradient>
+                  </defs>
+                  <ellipse cx="100" cy="107" rx="40" ry="7" fill="rgba(154,52,18,0.16)"/>
+                  <circle cx="100" cy="56" r="42" fill="url(#b1Ball)"/>
+                  <ellipse cx="100" cy="56" rx="42" ry="13" fill="none" stroke="#fff" stroke-dasharray="4,3"/>
+                  <circle cx="100" cy="56" r="3" fill="#fff"/>
+                  <line x1="100" y1="56" x2="142" y2="56" stroke="#fff" stroke-width="1.8"/>
+                  <text x="118" y="51" fill="#fff" font-size="11" font-weight="bold">r</text>
+                </svg>
+              </div>
+              <p style="font-size:0.88rem;"><strong>Ciri-ciri Bola:</strong> Semua titik pada permukaan berjarak sama (r) ke titik pusat. Memiliki <strong>1 sisi lengkung</strong>, <strong>0 rusuk</strong>, dan <strong>0 titik sudut</strong>.</p>
+            </div>
+
+            <!-- Limas -->
+            <div class="card shape-card-3d" style="margin-bottom:0;border-top:4px solid #7c3aed;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h4>4. LIMAS (Limas Segiempat)</h4>
+                <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Limas adalah bangun ruang sisi datar yang alasnya berbentuk segi banyak dan sisi tegaknya berbentuk segitiga yang berpotongan pada satu titik puncak. Limas segiempat memiliki 5 sisi, 8 rusuk, dan 5 titik sudut.')">🔊</button>
+              </div>
+              <div class="svg-stage-3d">
+                <svg width="100%" height="120" viewBox="0 0 200 120">
+                  <defs>
+                    <linearGradient id="mLimas1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d8b4fe"/><stop offset="100%" stop-color="#9333ea"/></linearGradient>
+                    <linearGradient id="mLimas2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient>
+                  </defs>
+                  <ellipse cx="100" cy="107" rx="54" ry="7" fill="rgba(88,28,135,0.14)"/>
+                  <polygon points="100,12 46,88 122,99" fill="url(#mLimas1)" stroke="#6b21a8" stroke-width="1.8"/>
+                  <polygon points="100,12 122,99 154,78" fill="url(#mLimas2)" stroke="#581c87" stroke-width="1.8"/>
+                  <line x1="100" y1="12" x2="80" y2="70" stroke="#f3e8ff" stroke-dasharray="3,2"/>
+                  <line x1="46" y1="88" x2="80" y2="70" stroke="#f3e8ff" stroke-dasharray="3,2"/>
+                  <line x1="154" y1="78" x2="80" y2="70" stroke="#f3e8ff" stroke-dasharray="3,2"/>
+                </svg>
+              </div>
+              <p style="font-size:0.88rem;"><strong>Ciri-ciri Limas Segiempat:</strong> Alas berbentuk segi-n dan sisi tegak segitiga bertemu di satu titik puncak. Memiliki <strong>5 sisi, 8 rusuk, dan 5 titik sudut</strong>.</p>
+            </div>
+
+            <!-- Kerucut -->
+            <div class="card shape-card-3d" style="margin-bottom:0;border-top:4px solid #e11d48;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h4>5. KERUCUT</h4>
+                <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Kerucut adalah bangun ruang sisi lengkung yang menyerupai limas dengan alas berbentuk lingkaran dan selimut lengkung yang mengerucut ke satu titik puncak. Kerucut memiliki 2 sisi, 1 rusuk lengkung, dan 1 titik puncak.')">🔊</button>
+              </div>
+              <div class="svg-stage-3d">
+                <svg width="100%" height="120" viewBox="0 0 200 120">
+                  <defs>
+                    <linearGradient id="mKerucut" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#be123c"/><stop offset="40%" stop-color="#fda4af"/><stop offset="100%" stop-color="#9f1239"/></linearGradient>
+                  </defs>
+                  <ellipse cx="100" cy="106" rx="46" ry="8" fill="rgba(190,18,60,0.14)"/>
+                  <path d="M100,14 L58,88 A42,14 0 0,0 142,88 Z" fill="url(#mKerucut)" stroke="#be123c" stroke-width="1.8"/>
+                  <ellipse cx="100" cy="88" rx="42" ry="14" fill="#fb7185" stroke="#be123c" stroke-width="1.8"/>
+                  <line x1="100" y1="14" x2="100" y2="88" stroke="#0f172a" stroke-dasharray="3,2"/>
+                  <line x1="100" y1="88" x2="142" y2="88" stroke="#0f172a" stroke-dasharray="3,2"/>
+                  <text x="104" y="56" font-size="11" font-weight="bold" fill="#0f172a">t</text>
+                  <text x="118" y="84" font-size="11" font-weight="bold" fill="#0f172a">r</text>
+                  <text x="126" y="48" font-size="11" font-weight="bold" fill="#be123c">s</text>
+                </svg>
+              </div>
+              <p style="font-size:0.88rem;"><strong>Ciri-ciri Kerucut:</strong> Memiliki <strong>2 sisi</strong> (alas lingkaran & selimut lengkung), <strong>1 rusuk lengkung</strong>, dan <strong>1 titik puncak</strong>. Berlaku <em>s² = r² + t²</em>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAB 2 -->
+      <div id="bab-2" class="bab-panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h2 class="card-title">BAB 2. JARING-JARING BANGUN RUANG (TP G1)</h2>
+            <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Bab dua, Jaring-jaring Bangun Ruang. Jaring-jaring adalah rangkaian bangun datar yang merupakan hasil pembelahan bangun ruang menurut rusuk-rusuknya sehingga dapat dibentangkan pada bidang datar. Perlu diingat, bola tidak memiliki jaring-jaring datar karena permukaannya melengkung ke segala arah.')">
+              🔊 Dengarkan Penjelasan Bab 2
+            </button>
+          </div>
+          <p><strong>Jaring-jaring bangun ruang</strong> adalah gabungan beberapa bangun datar yang terbentuk apabila sebuah bangun ruang diiris pada beberapa rusuknya lalu direbahkan hingga menjadi satu bidang datar utuh. Sebaliknya, melipat jaring-jaring sepanjang garis lipatannya akan membentuk kembali bangun ruang 3D.</p>
+
+          <div class="shape-cards-grid">
+            <!-- Jaring Prisma -->
+            <div class="card" style="margin-bottom:0;">
+              <h4>1. Jaring-Jaring Prisma Segitiga</h4>
+              <div class="net-compare-grid">
+                <div>
+                  <small><strong>Sebelum Dibuka (3D)</strong></small>
+                  <svg width="100%" height="95" viewBox="0 0 120 95">
+                    <polygon points="35,20 85,20 95,35 25,35" fill="#93c5fd" stroke="#1d4ed8"/>
+                    <polygon points="25,35 60,22 60,72 25,82" fill="#3b82f6" stroke="#1d4ed8"/>
+                    <polygon points="95,35 60,22 60,72 95,82" fill="#1d4ed8" stroke="#1e3a8a"/>
+                  </svg>
+                </div>
+                <div>
+                  <small><strong>Sesudah Dibuka (Jaring)</strong></small>
+                  <svg width="100%" height="95" viewBox="0 0 140 95">
+                    <rect x="20" y="32" width="32" height="34" fill="#93c5fd" stroke="#1d4ed8"/>
+                    <rect x="52" y="32" width="36" height="34" fill="#60a5fa" stroke="#1d4ed8"/>
+                    <rect x="88" y="32" width="32" height="34" fill="#93c5fd" stroke="#1d4ed8"/>
+                    <polygon points="52,32 88,32 70,10" fill="#fde047" stroke="#ca8a04"/>
+                    <polygon points="52,66 88,66 70,88" fill="#fde047" stroke="#ca8a04"/>
+                  </svg>
+                </div>
+              </div>
+              <p style="font-size:0.86rem;">Terdiri atas <strong>3 persegi panjang</strong> (selimut sisi tegak) dan <strong>2 segitiga kongruen</strong> (alas & tutup).</p>
+            </div>
+
+            <!-- Jaring Tabung -->
+            <div class="card" style="margin-bottom:0;">
+              <h4>2. Jaring-Jaring Tabung</h4>
+              <div class="net-compare-grid">
+                <div>
+                  <small><strong>Sebelum Dibuka (3D)</strong></small>
+                  <svg width="100%" height="95" viewBox="0 0 120 95">
+                    <path d="M35,22 L35,72 A25,9 0 0,0 85,72 L85,22 Z" fill="#14b8a6" stroke="#0f766e"/>
+                    <ellipse cx="60" cy="22" rx="25" ry="9" fill="#5eead4" stroke="#0f766e"/>
+                  </svg>
+                </div>
+                <div>
+                  <small><strong>Sesudah Dibuka (Jaring)</strong></small>
+                  <svg width="100%" height="95" viewBox="0 0 140 95">
+                    <circle cx="70" cy="17" r="13" fill="#5eead4" stroke="#0f766e"/>
+                    <rect x="24" y="31" width="92" height="33" fill="#2dd4bf" stroke="#0f766e"/>
+                    <circle cx="70" cy="78" r="13" fill="#5eead4" stroke="#0f766e"/>
+                  </svg>
+                </div>
+              </div>
+              <p style="font-size:0.86rem;">Terdiri atas <strong>2 lingkaran</strong> berjari-jari <em>r</em> dan <strong>1 persegi panjang</strong> dengan panjang <em>2πr</em> dan lebar <em>t</em>.</p>
+            </div>
+
+            <!-- Jaring Limas -->
+            <div class="card" style="margin-bottom:0;">
+              <h4>3. Jaring-Jaring Limas Segiempat</h4>
+              <div class="net-compare-grid">
+                <div>
+                  <small><strong>Sebelum Dibuka (3D)</strong></small>
+                  <svg width="100%" height="95" viewBox="0 0 120 95">
+                    <polygon points="60,12 25,75 75,85" fill="#a855f7" stroke="#6b21a8"/>
+                    <polygon points="60,12 75,85 98,68" fill="#7e22ce" stroke="#581c87"/>
+                  </svg>
+                </div>
+                <div>
+                  <small><strong>Sesudah Dibuka (Jaring)</strong></small>
+                  <svg width="100%" height="95" viewBox="0 0 140 95">
+                    <rect x="54" y="33" width="32" height="30" fill="#c084fc" stroke="#6b21a8"/>
+                    <polygon points="54,33 86,33 70,9" fill="#e9d5ff" stroke="#6b21a8"/>
+                    <polygon points="54,63 86,63 70,87" fill="#e9d5ff" stroke="#6b21a8"/>
+                    <polygon points="54,33 54,63 28,48" fill="#e9d5ff" stroke="#6b21a8"/>
+                    <polygon points="86,33 86,63 112,48" fill="#e9d5ff" stroke="#6b21a8"/>
+                  </svg>
+                </div>
+              </div>
+              <p style="font-size:0.86rem;">Terdiri atas <strong>1 alas segiempat</strong> di tengah dan <strong>4 segitiga sisi tegak</strong> di sekelilingnya.</p>
+            </div>
+
+            <!-- Jaring Kerucut -->
+            <div class="card" style="margin-bottom:0;">
+              <h4>4. Jaring-Jaring Kerucut</h4>
+              <div class="net-compare-grid">
+                <div>
+                  <small><strong>Sebelum Dibuka (3D)</strong></small>
+                  <svg width="100%" height="95" viewBox="0 0 120 95">
+                    <path d="M60,12 L32,74 A28,10 0 0,0 88,74 Z" fill="#fb7185" stroke="#be123c"/>
+                    <ellipse cx="60" cy="74" rx="28" ry="10" fill="#fda4af" stroke="#be123c"/>
+                  </svg>
+                </div>
+                <div>
+                  <small><strong>Sesudah Dibuka (Jaring)</strong></small>
+                  <svg width="100%" height="95" viewBox="0 0 140 95">
+                    <path d="M70,12 L34,52 A48,48 0 0,0 106,52 Z" fill="#fda4af" stroke="#be123c"/>
+                    <circle cx="70" cy="75" r="14" fill="#fb7185" stroke="#be123c"/>
+                  </svg>
+                </div>
+              </div>
+              <p style="font-size:0.86rem;">Terdiri atas <strong>1 juring lingkaran</strong> berjari-jari <em>s</em> (garis pelukis) dan <strong>1 lingkaran alas</strong> berjari-jari <em>r</em>.</p>
+            </div>
+          </div>
+
+          <div class="formula-box" style="margin-top:16px;border-left-color:#f97316;background:#fff7ed;">
+            <strong>⚠️ Mengapa Bola Tidak Mempunyai Jaring-Jaring Datar?</strong>
+            <p style="margin-top:4px;font-size:0.92rem;">Bola memiliki permukaan dengan <strong>kelengkungan ganda (Gaussian curvature positif)</strong> yang melengkung ke segala arah secara seragam. Secara matematis (Teorema Egregium Gauss), permukaan bola tidak dapat dibentangkan menjadi potongan bidang datar biasa tanpa mengalami peregangan, lipatan, atau robekan.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAB 3 -->
+      <div id="bab-3" class="bab-panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h2 class="card-title">BAB 3. LUAS PERMUKAAN BANGUN RUANG (TP P3)</h2>
+            <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Bab tiga, Luas Permukaan Bangun Ruang. Luas permukaan adalah jumlah luas seluruh sisi yang membatasi suatu bangun ruang, yang sama dengan luas total jaring-jaringnya.')">
+              🔊 Dengarkan Penjelasan Bab 3
+            </button>
+          </div>
+          <p>Luas permukaan bangun ruang adalah <strong>jumlah luas seluruh bidang sisi</strong> yang menyelimuti bangun ruang tersebut.</p>
+
+          <div class="shape-cards-grid">
+            <div class="card" style="margin-bottom:0;">
+              <h4>1. Luas Permukaan Prisma</h4>
+              <div class="formula-box">
+                <div class="formula-math">LP = 2 × Luas Alas + Keliling Alas × t</div>
+                <small><em>t</em> = tinggi prisma.</small>
+              </div>
+              <div class="example-box">
+                <strong>Contoh Soal:</strong> Prisma segitiga siku-siku memiliki sisi alas 3 cm, 4 cm, 5 cm, dan tinggi prisma 10 cm. Hitung LP!<br>
+                <strong>Penyelesaian:</strong><br>
+                • Luas alas = ½ × 3 × 4 = 6 cm²<br>
+                • Keliling alas = 3 + 4 + 5 = 12 cm<br>
+                • LP = 2(6) + 12(10) = 12 + 120 = <strong>132 cm²</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>2. Luas Permukaan Tabung</h4>
+              <div class="formula-box">
+                <div class="formula-math">LP = 2πr(r + t)</div>
+                <small><em>r</em> = jari-jari alas, <em>t</em> = tinggi tabung, π ≈ 22/7 atau 3,14.</small>
+              </div>
+              <div class="example-box">
+                <strong>Contoh Soal:</strong> Tabung berjari-jari 7 cm dan tinggi 13 cm (π = 22/7). Hitung LP!<br>
+                <strong>Penyelesaian:</strong><br>
+                • LP = 2 × (22/7) × 7 × (7 + 13)<br>
+                • LP = 44 × 20 = <strong>880 cm²</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>3. Luas Permukaan Bola</h4>
+              <div class="formula-box">
+                <div class="formula-math">LP = 4πr²</div>
+                <small><em>r</em> = jari-jari bola (setara dengan 4 kali luas lingkaran besarnya).</small>
+              </div>
+              <div class="example-box">
+                <strong>Contoh Soal:</strong> Sebuah bola memiliki jari-jari 10 cm (π = 3,14). Hitung LP!<br>
+                <strong>Penyelesaian:</strong><br>
+                • LP = 4 × 3,14 × 10² = 4 × 3,14 × 100 = <strong>1.256 cm²</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>4. Luas Permukaan Limas</h4>
+              <div class="formula-box">
+                <div class="formula-math">LP = Luas Alas + Jumlah Luas Sisi Tegak</div>
+                <small>Sisi tegak limas berbentuk segitiga.</small>
+              </div>
+              <div class="example-box">
+                <strong>Contoh Soal:</strong> Limas persegi dengan panjang sisi alas 6 cm dan tinggi sisi tegak segitiga 5 cm. Hitung LP!<br>
+                <strong>Penyelesaian:</strong><br>
+                • Luas alas = 6 × 6 = 36 cm²<br>
+                • Luas 4 sisi tegak = 4 × (½ × 6 × 5) = 60 cm²<br>
+                • LP = 36 + 60 = <strong>96 cm²</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>5. Luas Permukaan Kerucut</h4>
+              <div class="formula-box">
+                <div class="formula-math">LP = πr(r + s)</div>
+                <small><em>r</em> = jari-jari alas, <em>s</em> = garis pelukis (<em>s = √(r² + t²)</em>).</small>
+              </div>
+              <div class="example-box">
+                <strong>Contoh Soal:</strong> Kerucut berjari-jari 7 cm dan garis pelukis 18 cm (π = 22/7). Hitung LP!<br>
+                <strong>Penyelesaian:</strong><br>
+                • LP = (22/7) × 7 × (7 + 18) = 22 × 25 = <strong>550 cm²</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAB 4 -->
+      <div id="bab-4" class="bab-panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h2 class="card-title">BAB 4. VOLUME BANGUN RUANG (TP P4)</h2>
+            <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Bab empat, Volume Bangun Ruang. Volume prisma dan tabung adalah luas alas dikali tinggi. Sedangkan volume limas dan kerucut adalah sepertiga dari luas alas dikali tinggi. Adapun volume bola adalah empat per tiga pi r pangkat tiga.')">
+              🔊 Dengarkan Penjelasan Bab 4
+            </button>
+          </div>
+          <div class="formula-box">
+            <strong>💡 Asal-Usul Konsep Rumus Volume:</strong>
+            <p style="font-size:0.9rem;margin-top:4px;">1) Bangun ruang sisi tegak teratur (<strong>Prisma & Tabung</strong>) dibentuk oleh tumpukan alas setinggi <em>t</em>, sehingga <strong>V = Luas Alas × t</strong>.<br>
+            2) Melalui percobaan penuangan pasir/air, 3 kali volume <strong>Limas</strong> tepat memenuhi 1 <strong>Prisma</strong> beralas & bertinggi sama, serta 3 kali volume <strong>Kerucut</strong> tepat memenuhi 1 <strong>Tabung</strong> beralas & bertinggi sama, sehingga memiliki faktor pengali <strong>1/3</strong>.<br>
+            3) Volume <strong>Bola</strong> berjari-jari <em>r</em> setara dengan 2 kali volume kerucut berjari-jari <em>r</em> dan tinggi <em>2r</em>: 2 × (⅓πr²(2r)) = <strong>4/3 πr³</strong>.</p>
+          </div>
+
+          <div class="shape-cards-grid">
+            <div class="card" style="margin-bottom:0;">
+              <h4>1. Volume Prisma</h4>
+              <div class="formula-math">V = Luas Alas × t</div>
+              <div class="example-box">
+                <strong>Contoh:</strong> Prisma alas segitiga luas 24 cm² dan tinggi 15 cm.<br>
+                V = 24 × 15 = <strong>360 cm³</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>2. Volume Tabung</h4>
+              <div class="formula-math">V = πr²t</div>
+              <div class="example-box">
+                <strong>Contoh:</strong> Tabung r = 7 cm, t = 10 cm (π = 22/7).<br>
+                V = (22/7) × 7² × 10 = 154 × 10 = <strong>1.540 cm³</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>3. Volume Bola</h4>
+              <div class="formula-math">V = 4/3 × πr³</div>
+              <div class="example-box">
+                <strong>Contoh:</strong> Bola r = 21 cm (π = 22/7).<br>
+                V = 4/3 × (22/7) × 21 × 21 × 21 = <strong>38.808 cm³</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>4. Volume Limas</h4>
+              <div class="formula-math">V = 1/3 × Luas Alas × t</div>
+              <div class="example-box">
+                <strong>Contoh:</strong> Limas persegi sisi 9 cm, tinggi 12 cm.<br>
+                V = 1/3 × (9 × 9) × 12 = 81 × 4 = <strong>324 cm³</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>5. Volume Kerucut</h4>
+              <div class="formula-math">V = 1/3 × πr²t</div>
+              <div class="example-box">
+                <strong>Contoh:</strong> Kerucut r = 7 cm, t = 12 cm (π = 22/7).<br>
+                V = 1/3 × (22/7) × 49 × 12 = 154 × 4 = <strong>616 cm³</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAB 5 -->
+      <div id="bab-5" class="bab-panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h2 class="card-title">BAB 5. PENERAPAN DALAM KEHIDUPAN SEHARI-HARI (TP P5 & P6)</h2>
+            <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Bab lima, Penerapan Bangun Ruang dalam Kehidupan Sehari-hari. Konsep luas permukaan digunakan untuk menghitung kebutuhan bahan pembungkus, karton kemasan, dan cat tangki. Sedangkan konsep volume digunakan untuk menghitung kapasitas air atau isi wadah.')">
+              🔊 Dengarkan Penjelasan Bab 5
+            </button>
+          </div>
+
+          <div class="shape-cards-grid">
+            <div class="card" style="margin-bottom:0;">
+              <h4>📦 1. Luas Karton Kemasan (Prisma)</h4>
+              <p style="font-size:0.9rem;">Sebuah kemasan cokelat berbentuk prisma segitiga siku-siku dengan sisi alas 6 cm, 8 cm, 10 cm dan panjang kemasan 20 cm. Berapa luas minimal karton yang dibutuhkan?</p>
+              <div class="example-box">
+                <strong>Pembahasan:</strong><br>
+                Luas alas = ½ × 6 × 8 = 24 cm²<br>
+                Keliling alas = 6 + 8 + 10 = 24 cm<br>
+                LP = 2(24) + 24(20) = 48 + 480 = <strong>528 cm²</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>🛢️ 2. Luas Pelat Tangki & Volume Air (Tabung)</h4>
+              <p style="font-size:0.9rem;">Tangki air silinder tertutup berdiameter 140 cm (r = 70 cm = 7 dm) dan tinggi 100 cm (10 dm). Hitung luas pelat tangki dan kapasitas air dalam liter!</p>
+              <div class="example-box">
+                <strong>Pembahasan:</strong><br>
+                • Luas Pelat (LP) = 2 × (22/7) × 7 × (7 + 10) = 44 × 17 = <strong>748 dm²</strong> (7,48 m²).<br>
+                • Volume Air = (22/7) × 7² × 10 = <strong>1.540 dm³ = 1.540 liter</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>🍦 3. Kapasitas Wadah Es Krim (Kerucut & Setengah Bola)</h4>
+              <p style="font-size:0.9rem;">Sebuah cone es krim berbentuk kerucut berjari-jari 3,5 cm dan tinggi 12 cm diisi penuh adonan es krim. Berapa volume adonan di dalam cone?</p>
+              <div class="example-box">
+                <strong>Pembahasan:</strong><br>
+                r = 3,5 cm = 7/2 cm, t = 12 cm.<br>
+                V = ⅓ × (22/7) × (7/2) × (7/2) × 12 = <strong>154 cm³</strong>.
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h4>⚽ 4. Bahan Kulit Bola Basket (Bola)</h4>
+              <p style="font-size:0.9rem;">Sebuah bola berjari-jari 14 cm akan dilapisi kulit sintetis. Berapa luas bahan minimal yang diperlukan?</p>
+              <div class="example-box">
+                <strong>Pembahasan:</strong><br>
+                LP = 4 × (22/7) × 14 × 14 = 4 × 44 × 14 = <strong>2.464 cm²</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAB 6 -->
+      <div id="bab-6" class="bab-panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h2 class="card-title">BAB 6. PERUBAHAN PROPORSIONAL BANGUN RUANG (TP P7)</h2>
+            <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Bab enam, Perubahan Proporsional Bangun Ruang. Jika semua ukuran rusuk atau jari-jari bangun ruang diperbesar atau diperkecil dengan faktor skala k, maka ukuran panjang menjadi k kali semula, besar sudut tetap, luas permukaan menjadi k kuadrat kali semula, dan volume menjadi k pangkat tiga kali semula.')">
+              🔊 Dengarkan Penjelasan Bab 6
+            </button>
+          </div>
+
+          <div class="formula-box">
+            <strong>Aturan Faktor Skala (<em>k</em>):</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px;">
+              <div style="background:#fff;padding:10px;border-radius:8px;">📏 <strong>Ukuran Panjang:</strong><br>Menjadi <strong>k</strong> kali semula</div>
+              <div style="background:#fff;padding:10px;border-radius:8px;">📐 <strong>Besar Sudut:</strong><br><strong>Tetap</strong> (tidak berubah)</div>
+              <div style="background:#fff;padding:10px;border-radius:8px;">🟦 <strong>Luas Permukaan:</strong><br>Menjadi <strong>k²</strong> kali semula</div>
+              <div style="background:#fff;padding:10px;border-radius:8px;">🧊 <strong>Volume:</strong><br>Menjadi <strong>k³</strong> kali semula</div>
+            </div>
+          </div>
+
+          <!-- Simulasi Interaktif Perubahan Skala -->
+          <div class="card" style="background:#f8fafc;border:2px solid #bae6fd;">
+            <h3 style="font-size:1.05rem;color:var(--primary-blue-dark);margin-bottom:8px;">🎚️ Simulasi Faktor Skala Bangun Ruang (Kubus / Tabung Sebangun)</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">Geser faktor skala <strong>k</strong> untuk melihat perbandingan bangun kecil, sedang (awal k=1), dan besar secara otomatis:</p>
+
+            <div class="slider-group">
+              <label>
+                <span>Faktor Skala (k): <strong id="scaleKVal" style="color:#ea580c;">2.0x</strong></span>
+                <span>Rusuk Awal = 5 cm | LP Awal = 150 cm² | V Awal = 125 cm³</span>
+              </label>
+              <input type="range" id="scaleKSlider" min="0.5" max="3.0" step="0.5" value="2.0" oninput="updateScaleSim(this.value)">
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;">
+              <div style="text-align:center;background:#fff;padding:12px;border-radius:12px;border:1px solid #e2e8f0;">
+                <svg id="scaleCompareSvg" width="100%" height="150" viewBox="0 0 260 150"></svg>
+                <small style="color:#475569;">Perbandingan Visual Ukuran Awal (k=1) vs Hasil Skala (k)</small>
+              </div>
+              <div id="scaleStatsBox" style="background:#fff;padding:14px;border-radius:12px;border:1px solid #e2e8f0;font-size:0.92rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 4: MENU SIMULASI 3D & JARING-JARING INTERAKTIF
+         ====================================================================== -->
+    <section id="screen-simulasi" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>🧊 SIMULASI 3D & JARING-JARING INTERAKTIF</h1>
+          <p>Putar objek dengan mouse/sentuhan, perbesar/perkecil, ubah ukuran, serta buka/tutup jaring-jaring!</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="navigateTo('screen-menu')">⬅️ Menu Utama</button>
+      </div>
+
+      <!-- Pilih Bangun Ruang -->
+      <div class="bab-tabs">
+        <button type="button" class="bab-tab active" onclick="SimEngine.setShape('prisma', this)">1. PRISMA SEGITIGA</button>
+        <button type="button" class="bab-tab" onclick="SimEngine.setShape('tabung', this)">2. TABUNG</button>
+        <button type="button" class="bab-tab" onclick="SimEngine.setShape('limas', this)">3. LIMAS SEGIEMPAT</button>
+        <button type="button" class="bab-tab" onclick="SimEngine.setShape('kerucut', this)">4. KERUCUT</button>
+        <button type="button" class="bab-tab" onclick="SimEngine.setShape('bola', this)">5. BOLA</button>
+      </div>
+
+      <div class="sim-layout">
+        <!-- Area Canvas 3D -->
+        <div>
+          <div class="sim-canvas-wrap">
+            <div class="sim-overlay-hint">🖱️ Seret untuk memutar • 🔍 Gunakan tombol Zoom</div>
+            <canvas id="simCanvas"></canvas>
+          </div>
+
+          <!-- Tombol Kontrol Animasi & Zoom -->
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;justify-content:center;">
+            <button type="button" id="btnOpenNet" class="btn btn-primary" onclick="SimEngine.openNet()">
+              📂 BUKA JARING-JARING
+            </button>
+            <button type="button" id="btnCloseNet" class="btn btn-turquoise" onclick="SimEngine.closeNet()">
+              📦 TUTUP JARING-JARING
+            </button>
+            <button type="button" class="btn btn-outline" onclick="SimEngine.zoomBy(0.15)">➕ Perbesar</button>
+            <button type="button" class="btn btn-outline" onclick="SimEngine.zoomBy(-0.15)">➖ Perkecil</button>
+            <button type="button" class="btn btn-outline" onclick="SimEngine.resetView()">🔄 Reset Posisi</button>
+          </div>
+
+          <!-- Slider Manual Bukaan Jaring-Jaring -->
+          <div id="netManualSliderWrap" class="card" style="margin-top:12px;margin-bottom:0;padding:12px 16px;background:#f8fafc;">
+            <div class="slider-group" style="margin-bottom:0;">
+              <label>
+                <span>🎞️ Kontrol Manual Pelipatan Jaring-Jaring: <strong id="netProgressLabel" style="color:var(--orange);">0% (Bangun 3D Tertutup)</strong></span>
+              </label>
+              <input type="range" id="netManualSlider" min="0" max="100" value="0" oninput="SimEngine.setManualNet(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Kontrol Ukuran & Perhitungan Otomatis Simulasi -->
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 id="simShapeTitle" class="card-title" style="margin-bottom:0;">1. Prisma Segitiga Siku-Siku</h3>
+              <button type="button" class="btn-speaker" onclick="SimEngine.speakDescription()">🔊 Penjelasan</button>
+            </div>
+            <p id="simShapeDesc" style="font-size:0.89rem;color:var(--text-muted);margin:8px 0 14px;">
+              Memiliki 5 sisi, 9 rusuk, dan 6 titik sudut.
+            </p>
+            <div id="simSlidersContainer"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <h3 class="card-title">📐 Perhitungan Otomatis</h3>
+            <div class="calc-result-grid">
+              <div class="calc-pill">
+                <span>Luas Permukaan (LP)</span>
+                <strong id="simLPResult">0.00 cm²</strong>
+              </div>
+              <div class="calc-pill teal">
+                <span>Volume (V)</span>
+                <strong id="simVolResult">0.00 cm³</strong>
+              </div>
+            </div>
+            <p id="simFormulaNote" style="font-size:0.82rem;color:var(--text-muted);margin-top:10px;"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 5: MENU PRAKTIKUM (5 KEGIATAN INTERAKTIF)
+         ====================================================================== -->
+    <section id="screen-praktikum" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>🧪 PRAKTIKUM GEOMETRI BANGUN RUANG</h1>
+          <p>5 Kegiatan Praktikum Terstruktur Lengkap dengan Tabel Pengamatan & Analisis</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="navigateTo('screen-menu')">⬅️ Menu Utama</button>
+      </div>
+
+      <div id="praktikumTabs" class="bab-tabs">
+        <button type="button" class="bab-tab active" onclick="switchPraktikum(1, this)">PRAKTIKUM 1</button>
+        <button type="button" class="bab-tab" onclick="switchPraktikum(2, this)">PRAKTIKUM 2</button>
+        <button type="button" class="bab-tab" onclick="switchPraktikum(3, this)">PRAKTIKUM 3</button>
+        <button type="button" class="bab-tab" onclick="switchPraktikum(4, this)">PRAKTIKUM 4</button>
+        <button type="button" class="bab-tab" onclick="switchPraktikum(5, this)">PRAKTIKUM 5</button>
+      </div>
+
+      <div id="praktikumContentContainer"></div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 6: MENU GAME (4 PERMAINAN EDUKATIF)
+         ====================================================================== -->
+    <section id="screen-game" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>🎮 ZONA GAME PETUALANGAN BANGUN RUANG</h1>
+          <p>Kumpulkan poin (+10 tiap jawaban benar), raih bintang, dan menangkan piala Prof. GeoMatika!</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="navigateTo('screen-menu')">⬅️ Menu Utama</button>
+      </div>
+
+      <div class="bab-tabs">
+        <button type="button" class="bab-tab active" onclick="GameEngine.selectGame(1, this)">1. TEBAK BANGUN RUANG</button>
+        <button type="button" class="bab-tab" onclick="GameEngine.selectGame(2, this)">2. PASANGKAN RUMUS</button>
+        <button type="button" class="bab-tab" onclick="GameEngine.selectGame(3, this)">3. PUZZLE JARING-JARING</button>
+        <button type="button" class="bab-tab" onclick="GameEngine.selectGame(4, this)">4. TANTANGAN PROFESOR</button>
+      </div>
+
+      <div id="gameArenaCard" class="card"></div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 7: MENU LKPD DIGITAL SIAP ISI & CETAK
+         ====================================================================== -->
+    <section id="screen-lkpd" class="screen">
+      <div class="page-header no-print">
+        <div>
+          <h1>📝 LEMBAR KERJA PESERTA DIDIK (LKPD)</h1>
+          <p>Isi langsung secara digital lalu tekan tombol CETAK LKPD</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="navigateTo('screen-menu')">⬅️ Menu Utama</button>
+      </div>
+
+      <div id="lkpdPrintableArea" class="card">
+        <div style="text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:12px;margin-bottom:16px;">
+          <h2 style="color:#1e3a8a;font-size:1.35rem;">LEMBAR KERJA PESERTA DIDIK</h2>
+          <div style="font-weight:800;color:#7c3aed;">PETUALANGAN BANGUN RUANG</div>
+          <div style="font-size:0.9rem;color:#475569;">MATEMATIKA KELAS IX SMP • SMP TQ HIDAYATUL MUBTADI-IEN</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px;">
+          <div>
+            <label style="font-size:0.85rem;font-weight:700;">Nama Siswa:</label>
+            <input id="lkpdStudentName" type="text" class="input-field" placeholder="Tuliskan nama lengkapmu...">
+          </div>
+          <div>
+            <label style="font-size:0.85rem;font-weight:700;">Kelas:</label>
+            <input id="lkpdStudentClass" type="text" class="input-field" placeholder="Contoh: IX A">
+          </div>
+          <div>
+            <label style="font-size:0.85rem;font-weight:700;">Tanggal:</label>
+            <input id="lkpdDateInput" type="date" class="input-field">
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <strong>🎯 Tujuan Pembelajaran:</strong> Siswa mampu mengidentifikasi unsur dan jaring-jaring bangun ruang, menghitung luas permukaan dan volume, menyelesaikan masalah kontekstual, serta menganalisis pengaruh perubahan skala.<br>
+          <strong>📌 Petunjuk Pengerjaan:</strong> Gunakan fitur pada menu Materi dan Simulasi untuk membantumu mengisi setiap aktivitas di bawah ini dengan teliti.
+        </div>
+
+        <!-- Aktivitas 1 -->
+        <h4 style="margin-top:16px;color:#1e3a8a;">Aktivitas 1: Mengamati Unsur Bangun Ruang</h4>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nama Bangun Ruang</th>
+              <th>Banyak Sisi</th>
+              <th>Banyak Rusuk</th>
+              <th>Banyak Titik Sudut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Prisma Segitiga</td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td></tr>
+            <tr><td>Tabung</td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td></tr>
+            <tr><td>Limas Segiempat</td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td></tr>
+            <tr><td>Kerucut</td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td></tr>
+            <tr><td>Bola</td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td><td><input class="input-field" placeholder="..."></td></tr>
+          </tbody>
+        </table>
+
+        <!-- Aktivitas 2 -->
+        <h4 style="margin-top:16px;color:#1e3a8a;">Aktivitas 2: Eksplorasi Jaring-Jaring Bangun Ruang</h4>
+        <p style="font-size:0.9rem;">Jelaskan bangun datar apa saja yang menyusun jaring-jaring tabung dan kerucut, serta mengapa bola tidak memiliki jaring-jaring datar:</p>
+        <textarea class="textarea-field" rows="3" placeholder="Tuliskan hasil pengamatanmu setelah membuka jaring-jaring pada menu Simulasi..."></textarea>
+
+        <!-- Aktivitas 3 -->
+        <h4 style="margin-top:16px;color:#1e3a8a;">Aktivitas 3: Latihan Luas Permukaan</h4>
+        <p style="font-size:0.9rem;">Sebuah tabung tertutup memiliki jari-jari 7 cm dan tinggi 10 cm (π = 22/7). Tuliskan langkah perhitungan luas permukaannya:</p>
+        <textarea class="textarea-field" rows="3" placeholder="LP = 2πr(r + t) = ..."></textarea>
+
+        <!-- Aktivitas 4 -->
+        <h4 style="margin-top:16px;color:#1e3a8a;">Aktivitas 4: Latihan Volume</h4>
+        <p style="font-size:0.9rem;">Sebuah kerucut memiliki jari-jari alas 7 cm dan tinggi 15 cm (π = 22/7). Hitunglah volume kerucut tersebut:</p>
+        <textarea class="textarea-field" rows="3" placeholder="V = 1/3 × πr²t = ..."></textarea>
+
+        <!-- Aktivitas 5 -->
+        <h4 style="margin-top:16px;color:#1e3a8a;">Aktivitas 5: Soal Cerita Kontekstual</h4>
+        <p style="font-size:0.9rem;">Pak Ahmad ingin membuat topi ulang tahun berbentuk kerucut dari karton dengan jari-jari 7 cm dan garis pelukis 25 cm. Jika akan dibuat 10 buah topi, berapa cm² luas karton minimal yang diperlukan?</p>
+        <textarea class="textarea-field" rows="3" placeholder="Tuliskan penyelesaian lengkapmu di sini..."></textarea>
+
+        <!-- Aktivitas 6 -->
+        <h4 style="margin-top:16px;color:#1e3a8a;">Aktivitas 6: Perubahan Skala Bangun Ruang</h4>
+        <p style="font-size:0.9rem;">Sebuah bola memiliki volume 100 cm³. Jika jari-jari bola diperbesar menjadi 3 kali semula (k = 3), berapakah volume bola yang baru?</p>
+        <textarea class="textarea-field" rows="2" placeholder="V baru = k³ × V awal = ..."></textarea>
+
+        <!-- Aktivitas 7 -->
+        <h4 style="margin-top:16px;color:#1e3a8a;">Aktivitas 7: Kesimpulan dan Refleksi Pembelajaran</h4>
+        <textarea class="textarea-field" rows="3" placeholder="Tuliskan kesimpulan materi yang kamu kuasai hari ini dan bagian mana yang paling menyenangkan..."></textarea>
+
+        <div class="no-print" style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ CETAK LKPD SEKARANG</button>
+          <button type="button" class="btn btn-turquoise" onclick="showToast('Jawaban LKPD tersimpan di halaman ini dan siap dicetak!')">💾 Simpan Sementara</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 8: MENU EVALUASI (20 SOAL PILIHAN GANDA)
+         ====================================================================== -->
+    <section id="screen-evaluasi" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>🏆 EVALUASI AKHIR PEMBELAJARAN</h1>
+          <p>20 Soal Pilihan Ganda • Nilai Otomatis (0–100) • Predikat & Pembahasan Lengkap</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="navigateTo('screen-menu')">⬅️ Menu Utama</button>
+      </div>
+
+      <div id="evalContainer"></div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 9: MENU PENGEMBANG
+         ====================================================================== -->
+    <section id="screen-pengembang" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>👩‍🏫 PROFIL PENGEMBANG MPI</h1>
+          <p>Informasi Pengembang Media Pembelajaran Interaktif Matematika</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="navigateTo('screen-menu')">⬅️ Menu Utama</button>
+      </div>
+
+      <div class="card" style="max-width:760px;margin:0 auto;text-align:center;padding:32px 24px;">
+        <!-- Avatar Guru Matematika -->
+        <div style="width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#7c3aed,#0d9488);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:3rem;box-shadow:var(--shadow-md);">
+          👩‍🏫
+        </div>
+        <span class="brand-badge" style="font-size:0.85rem;padding:6px 14px;">PENGEMBANG MEDIA PEMBELAJARAN INTERAKTIF</span>
+        <h2 style="font-size:1.75rem;color:var(--primary-blue-dark);margin:12px 0 4px;">Ulfa Wahidah, S.Pd.</h2>
+        <p style="font-weight:700;color:var(--purple);font-size:1.05rem;">Guru Matematika — SMP TQ HIDAYATUL MUBTADI-IEN</p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0;text-align:left;">
+          <div class="formula-box" style="margin:0;">
+            <small>Mata Pelajaran</small><br><strong>Matematika</strong>
+          </div>
+          <div class="formula-box" style="margin:0;">
+            <small>Materi Pokok</small><br><strong>Bangun Ruang</strong>
+          </div>
+          <div class="formula-box" style="margin:0;">
+            <small>Jenjang / Kelas</small><br><strong>IX SMP</strong>
+          </div>
+        </div>
+
+        <blockquote style="background:linear-gradient(135deg,#fff7ed,#fef3c7);border-left:5px solid var(--orange);padding:18px;border-radius:14px;font-style:italic;font-size:1.05rem;font-weight:700;color:#9a3412;margin:18px 0;">
+          "Belajar matematika bukan sekadar menghafal rumus, tetapi memahami konsep dan menerapkannya dalam kehidupan sehari-hari."
+        </blockquote>
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn-speaker" onclick="AudioEngine.speak('Pengembang Media Pembelajaran Interaktif: Ulfa Wahidah, Sarjana Pendidikan. Instansi: SMP TQ Hidayatul Mubtadi-ien. Mata Pelajaran: Matematika, Materi Bangun Ruang kelas sembilan SMP. Belajar matematika bukan sekadar menghafal rumus, tetapi memahami konsep dan menerapkannya dalam kehidupan sehari-hari.')">
+            🔊 Dengarkan Profil & Pesan
+          </button>
+          <button type="button" class="btn btn-blue" onclick="navigateTo('screen-menu')">🧭 Ke Menu Utama</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL PETUNJUK PENGGUNAAN
+       ======================================================================== -->
+  <div id="modal-petunjuk" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-petunjuk')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="color:var(--primary-blue-dark);font-size:1.25rem;">📖 Petunjuk Penggunaan Aplikasi</h3>
+        <button type="button" class="btn btn-outline" style="padding:6px 12px;" onclick="closeModal('modal-petunjuk')">✖ Tutup</button>
+      </div>
+      <ol style="margin-left:20px;display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+        <li><strong>Kontrol Audio di Bagian Atas:</strong> Gunakan tombol <em>Musik</em>, <em>Suara (Mute/Unmute)</em>, dan <em>Kecepatan Narasi</em> kapan saja sesuai kenyamanan belajarmu.</li>
+        <li><strong>Menu Materi (6 Bab):</strong> Pelajari konsep bangun ruang, jaring-jaring, luas permukaan, volume, penerapan, serta perubahan skala. Tekan tombol speaker 🔊 untuk mendengarkan narasi.</li>
+        <li><strong>Menu Simulasi 3D:</strong> Pilih bangun ruang, seret objek untuk memutar 360°, tekan <em>Buka/Tutup Jaring-Jaring</em>, dan geser ukuran untuk melihat perhitungan otomatis.</li>
+        <li><strong>Menu Praktikum & LKPD:</strong> Isi tabel pengamatan dan aktivitas LKPD secara langsung di perangkatmu, lalu cetak menggunakan tombol <em>CETAK LKPD</em>.</li>
+        <li><strong>Menu Game & Evaluasi:</strong> Uji ketangkasanmu pada 4 game edukatif dan kerjakan 20 soal evaluasi untuk mendapatkan nilai akhir serta pembahasan lengkap.</li>
+      </ol>
+      <div style="margin-top:16px;text-align:right;">
+        <button type="button" class="btn btn-primary" onclick="closeModal('modal-petunjuk')">Mengerti, Siap Belajar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi Non-Alert -->
+  <div id="toastBox" class="toast-box"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT LENGKAP: AUDIO, NAVIGASI, 3D SIMULATOR, GAME & EVALUASI
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. SISTEM AUDIO (Web Speech API Bahasa Indonesia + Web Audio SFX & Musik)
+       ======================================================================== */
+    const AudioEngine = {
+      isMuted: false,
+      musicOn: false,
+      rate: 1.0,
+      indonesianVoice: null,
+      audioCtx: null,
+      musicTimer: null,
+      noteIndex: 0,
+
+      init() {
+        if ('speechSynthesis' in window) {
+          const loadVoices = () => {
+            const voices = window.speechSynthesis.getVoices();
+            // Prioritaskan suara Bahasa Indonesia perempuan atau suara alami yang tersedia
+            this.indonesianVoice =
+              voices.find(v => v.lang.toLowerCase().includes('id') && /female|perempuan|gadis|damayanti|google/i.test(v.name)) ||
+              voices.find(v => v.lang.toLowerCase().includes('id')) ||
+              voices[0] || null;
+          };
+          loadVoices();
+          window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+      },
+
+      ensureAudioCtx() {
+        if (!this.audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) this.audioCtx = new Ctx();
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+      },
+
+      speak(text) {
+        if (this.isMuted) {
+          showToast('Suara sedang dalam mode bisu (Mute). Aktifkan tombol Suara di atas.');
+          return;
+        }
+        if (!('speechSynthesis' in window)) {
+          showToast('Browser tidak mendukung narasi suara. Silakan baca teks panduan.');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'id-ID';
+        if (this.indonesianVoice) utter.voice = this.indonesianVoice;
+        utter.rate = this.rate;
+        utter.pitch = 1.08;
+        window.speechSynthesis.speak(utter);
+      },
+
+      stopSpeech() {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      },
+
+      setRate(val) {
+        this.rate = parseFloat(val) || 1.0;
+        showToast('Kecepatan narasi diatur ke ' + this.rate + 'x');
+      },
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        const btn = document.getElementById('btnToggleMute');
+        if (this.isMuted) {
+          this.stopSpeech();
+          this.stopMusicLoop();
+          btn.textContent = '🔇 Suara: MUTE';
+          btn.classList.add('muted');
+        } else {
+          btn.textContent = '🔊 Suara: ON';
+          btn.classList.remove('muted');
+          if (this.musicOn) this.startMusicLoop();
+        }
+      },
+
+      toggleMusic() {
+        this.musicOn = !this.musicOn;
+        const btn = document.getElementById('btnToggleMusic');
+        if (this.musicOn) {
+          btn.textContent = '🎵 Musik: ON';
+          btn.classList.add('active');
+          if (!this.isMuted) this.startMusicLoop();
+        } else {
+          btn.textContent = '🎵 Musik: OFF';
+          btn.classList.remove('active');
+          this.stopMusicLoop();
+        }
+      },
+
+      startMusicLoop() {
+        this.stopMusicLoop();
+        this.ensureAudioCtx();
+        // Melodi pentatonik ceria lembut untuk suasana belajar SMP
+        const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
+        this.musicTimer = setInterval(() => {
+          if (this.isMuted || !this.musicOn || !this.audioCtx) return;
+          const now = this.audioCtx.currentTime;
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(notes[this.noteIndex % notes.length], now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.035, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.6);
+          this.noteIndex++;
+        }, 650);
+      },
+
+      stopMusicLoop() {
+        if (this.musicTimer) {
+          clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+      },
+
+      playSFX(type) {
+        if (this.isMuted) return;
+        this.ensureAudioCtx();
+        if (!this.audioCtx) return;
+        const now = this.audioCtx.currentTime;
+        const osc = this.audioCtx.createOscillator();
+        const gain = this.audioCtx.createGain();
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.3);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        }
+        osc.connect(gain);
+        gain.connect(this.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+    };
+
+    function playWelcomeNarration() {
+      const stage = document.getElementById('profStageCard');
+      if (stage) stage.classList.add('speaking');
+      AudioEngine.speak(
+        'Halo, selamat datang di Petualangan Bangun Ruang! Mari kita belajar matematika dengan cara yang menyenangkan. Siapkan dirimu untuk menjadi ahli geometri!'
+      );
+      setTimeout(() => { if (stage) stage.classList.remove('speaking'); }, 6500);
+    }
+
+    const PROF_TIPS = [
+      'Tahukah kamu? Volume kerucut adalah tepat sepertiga dari volume tabung yang memiliki jari-jari dan tinggi yang sama!',
+      'Ingat ya! Jika rusuk kubus diperbesar 2 kali lipat, luas permukaannya menjadi 4 kali lipat, dan volumenya menjadi 8 kali lipat!',
+      'Bola adalah satu-satunya bangun ruang sisi lengkung yang tidak memiliki jaring-jaring datar karena permukaannya melengkung ke segala arah.',
+      'Pada kerucut, hubungan antara jari-jari (r), tinggi (t), dan garis pelukis (s) mengikuti Teorema Pythagoras: s kuadrat sama dengan r kuadrat ditambah t kuadrat!'
+    ];
+    let profTipIdx = 0;
+
+    function interactWithProfessor() {
+      AudioEngine.playSFX('correct');
+      const tip = PROF_TIPS[profTipIdx % PROF_TIPS.length];
+      profTipIdx++;
+      const bubble = document.getElementById('profSpeechBubble');
+      const stage = document.getElementById('profStageCard');
+      if (bubble) bubble.innerHTML = `<strong>💡 Tips Prof. GeoMatika:</strong> "${tip}"`;
+      if (stage) stage.classList.add('speaking');
+      AudioEngine.speak(tip);
+      setTimeout(() => { if (stage) stage.classList.remove('speaking'); }, 6500);
+    }
+
+    function startAdventure() {
+      AudioEngine.playSFX('click');
+      playWelcomeNarration();
+      navigateTo('screen-menu');
+    }
+
+    /* ========================================================================
+       2. NAVIGASI HALAMAN, MODAL & TOAST
+       ======================================================================== */
+    function navigateTo(screenId) {
+      AudioEngine.playSFX('click');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (screenId === 'screen-simulasi') {
+        setTimeout(() => SimEngine.resizeCanvas(), 60);
+      }
+    }
+
+    function openModal(id) {
+      AudioEngine.playSFX('click');
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.style.display = 'none'; }, 3200);
+    }
+
+    /* ========================================================================
+       3. MATERI BAB 1 - 6 & SIMULASI SKALA BAB 6
+       ======================================================================== */
+    function switchBab(babNum, btnEl) {
+      AudioEngine.playSFX('click');
+      document.querySelectorAll('#screen-materi .bab-tab').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.querySelectorAll('.bab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('bab-' + babNum).classList.add('active');
+    }
+
+    function updateScaleSim(kVal) {
+      const k = parseFloat(kVal);
+      document.getElementById('scaleKVal').textContent = k.toFixed(1) + 'x';
+      const r0 = 5, lp0 = 150, v0 = 125;
+      const r1 = (r0 * k).toFixed(1);
+      const lp1 = (lp0 * k * k).toFixed(1);
+      const v1 = (v0 * k * k * k).toFixed(2);
+
+      document.getElementById('scaleStatsBox').innerHTML = `
+        <strong>Hasil Perubahan dengan Faktor Skala k = ${k.toFixed(1)}:</strong>
+        <ul style="margin-left:18px;margin-top:6px;">
+          <li>📏 Panjang rusuk: 5 cm × ${k} = <strong>${r1} cm</strong></li>
+          <li>📐 Besar sudut pojok: <strong>Tetap 90°</strong></li>
+          <li>🟦 Luas permukaan: 150 cm² × (${k})² = <strong>${lp1} cm²</strong></li>
+          <li>🧊 Volume: 125 cm³ × (${k})³ = <strong>${v1} cm³</strong></li>
+        </ul>
+      `;
+
+      const svg = document.getElementById('scaleCompareSvg');
+      const s0 = 32;
+      const s1 = Math.min(92, Math.max(16, s0 * k));
+      svg.innerHTML = `
+        <rect x="25" y="${125 - s0}" width="${s0}" height="${s0}" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="25" y="142" font-size="11" font-weight="bold" fill="#1e3a8a">Awal (k=1)</text>
+        <rect x="115" y="${125 - s1}" width="${s1}" height="${s1}" fill="#fdba74" stroke="#ea580c" stroke-width="2"/>
+        <text x="115" y="142" font-size="11" font-weight="bold" fill="#9a3412">Skala (k=${k})</text>
+      `;
+    }
+
+    /* ========================================================================
+       4. SIMULASI 3D INTERAKTIF & ANIMASI BUKA/TUTUP JARING-JARING (CANVAS)
+       ======================================================================== */
+    const SimEngine = {
+      canvas: null,
+      ctx: null,
+      shape: 'prisma',
+      rotX: 0.45,
+      rotY: -0.55,
+      zoom: 1.0,
+      netProgress: 0, // 0 = tertutup (3D), 1 = terbuka penuh (jaring-jaring)
+      targetNet: 0,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0,
+      params: {
+        prisma: { a: 6, b: 8, t: 10 },
+        tabung: { r: 7, t: 10 },
+        limas: { s: 8, t: 9 },
+        kerucut: { r: 7, t: 12 },
+        bola: { r: 7 }
+      },
+
+      init() {
+        this.canvas = document.getElementById('simCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.bindEvents();
+        this.setShape('prisma', document.querySelector('#screen-simulasi .bab-tab'));
+        this.loop();
+      },
+
+      resizeCanvas() {
+        if (!this.canvas) return;
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.canvas.width = Math.max(300, rect.width);
+        this.canvas.height = 360;
+      },
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.resizeCanvas());
+        const startDrag = (x, y) => { this.isDragging = true; this.lastX = x; this.lastY = y; };
+        const moveDrag = (x, y) => {
+          if (!this.isDragging) return;
+          this.rotY += (x - this.lastX) * 0.012;
+          this.rotX += (y - this.lastY) * 0.012;
+          this.lastX = x;
+          this.lastY = y;
+        };
+        const endDrag = () => { this.isDragging = false; };
+
+        this.canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endDrag);
+
+        this.canvas.addEventListener('touchstart', e => {
+          if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        this.canvas.addEventListener('touchmove', e => {
+          if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        this.canvas.addEventListener('touchend', endDrag);
+      },
+
+      setShape(shapeName, btnEl) {
+        this.shape = shapeName;
+        this.targetNet = 0;
+        this.netProgress = 0;
+        if (btnEl) {
+          document.querySelectorAll('#screen-simulasi .bab-tab').forEach(b => b.classList.remove('active'));
+          btnEl.classList.add('active');
+        }
+        const btnOpen = document.getElementById('btnOpenNet');
+        const btnClose = document.getElementById('btnCloseNet');
+        if (shapeName === 'bola') {
+          btnOpen.style.display = 'none';
+          btnClose.style.display = 'none';
+        } else {
+          btnOpen.style.display = 'inline-flex';
+          btnClose.style.display = 'inline-flex';
+        }
+        this.renderControls();
+        this.updateCalculations();
+      },
+
+      openNet() {
+        if (this.shape === 'bola') return;
+        AudioEngine.playSFX('click');
+        this.targetNet = 1;
+        AudioEngine.speak('Membuka jaring-jaring ' + this.shape + ' menjadi bidang datar.');
+      },
+
+      closeNet() {
+        if (this.shape === 'bola') return;
+        AudioEngine.playSFX('click');
+        this.targetNet = 0;
+        AudioEngine.speak('Menutup jaring-jaring kembali menjadi bangun ruang ' + this.shape + '.');
+      },
+
+      zoomBy(delta) {
+        AudioEngine.playSFX('click');
+        this.zoom = Math.min(1.65, Math.max(0.55, this.zoom + delta));
+      },
+
+      resetView() {
+        AudioEngine.playSFX('click');
+        this.rotX = 0.45;
+        this.rotY = -0.55;
+        this.zoom = 1.0;
+        this.targetNet = 0;
+      },
+
+      speakDescription() {
+        AudioEngine.speak(document.getElementById('simShapeDesc').textContent);
+      },
+
+      renderControls() {
+        const box = document.getElementById('simSlidersContainer');
+        const title = document.getElementById('simShapeTitle');
+        const desc = document.getElementById('simShapeDesc');
+        if (!box || !title || !desc) return;
+        const p = this.params[this.shape];
+
+        if (this.shape === 'prisma') {
+          title.textContent = '1. Prisma Segitiga Siku-Siku';
+          desc.textContent = 'Memiliki 5 sisi (alas & tutup segitiga siku-siku serta 3 sisi tegak persegi panjang), 9 rusuk, dan 6 titik sudut.';
+          box.innerHTML = `
+            <div class="slider-group"><label><span>Alas Segitiga (a): <strong>${p.a} cm</strong></span></label>
+              <input type="range" min="3" max="12" value="${p.a}" oninput="SimEngine.updateParam('a', this.value)"></div>
+            <div class="slider-group"><label><span>Tinggi Segitiga Alas (b): <strong>${p.b} cm</strong></span></label>
+              <input type="range" min="4" max="14" value="${p.b}" oninput="SimEngine.updateParam('b', this.value)"></div>
+            <div class="slider-group"><label><span>Tinggi Prisma (t): <strong>${p.t} cm</strong></span></label>
+              <input type="range" min="5" max="18" value="${p.t}" oninput="SimEngine.updateParam('t', this.value)"></div>
+          `;
+        } else if (this.shape === 'tabung') {
+          title.textContent = '2. Tabung (Silinder)';
+          desc.textContent = 'Memiliki 3 sisi (2 lingkaran kongruen & 1 selimut lengkung yang jika dibuka menjadi persegi panjang), 2 rusuk lengkung, 0 titik sudut.';
+          box.innerHTML = `
+            <div class="slider-group"><label><span>Jari-jari Alas (r): <strong>${p.r} cm</strong></span></label>
+              <input type="range" min="3" max="14" value="${p.r}" oninput="SimEngine.updateParam('r', this.value)"></div>
+            <div class="slider-group"><label><span>Tinggi Tabung (t): <strong>${p.t} cm</strong></span></label>
+              <input type="range" min="4" max="18" value="${p.t}" oninput="SimEngine.updateParam('t', this.value)"></div>
+          `;
+        } else if (this.shape === 'limas') {
+          title.textContent = '3. Limas Persegi Beraturan';
+          desc.textContent = 'Memiliki 5 sisi (1 alas persegi dan 4 sisi tegak segitiga kongruen bertemu di titik puncak), 8 rusuk, dan 5 titik sudut.';
+          box.innerHTML = `
+            <div class="slider-group"><label><span>Panjang Sisi Alas (s): <strong>${p.s} cm</strong></span></label>
+              <input type="range" min="4" max="14" value="${p.s}" oninput="SimEngine.updateParam('s', this.value)"></div>
+            <div class="slider-group"><label><span>Tinggi Limas (t): <strong>${p.t} cm</strong></span></label>
+              <input type="range" min="4" max="16" value="${p.t}" oninput="SimEngine.updateParam('t', this.value)"></div>
+          `;
+        } else if (this.shape === 'kerucut') {
+          title.textContent = '4. Kerucut';
+          desc.textContent = 'Memiliki 2 sisi (alas lingkaran dan selimut berbentuk juring lingkaran), 1 rusuk lengkung, dan 1 titik puncak.';
+          box.innerHTML = `
+            <div class="slider-group"><label><span>Jari-jari Alas (r): <strong>${p.r} cm</strong></span></label>
+              <input type="range" min="3" max="14" value="${p.r}" oninput="SimEngine.updateParam('r', this.value)"></div>
+            <div class="slider-group"><label><span>Tinggi Kerucut (t): <strong>${p.t} cm</strong></span></label>
+              <input type="range" min="4" max="18" value="${p.t}" oninput="SimEngine.updateParam('t', this.value)"></div>
+          `;
+        } else if (this.shape === 'bola') {
+          title.textContent = '5. Bola (Model 3D)';
+          desc.textContent = 'Memiliki 1 sisi lengkung tertutup, 0 rusuk, 0 titik sudut. Bola tidak memiliki jaring-jaring datar karena kelengkungan permukaannya.';
+          box.innerHTML = `
+            <div class="slider-group"><label><span>Jari-jari Bola (r): <strong>${p.r} cm</strong></span></label>
+              <input type="range" min="3" max="15" value="${p.r}" oninput="SimEngine.updateParam('r', this.value)"></div>
+          `;
+        }
+      },
+
+      updateParam(key, val) {
+        this.params[this.shape][key] = parseFloat(val);
+        this.renderControls();
+        this.updateCalculations();
+      },
+
+      updateCalculations() {
+        const lpEl = document.getElementById('simLPResult');
+        const volEl = document.getElementById('simVolResult');
+        const noteEl = document.getElementById('simFormulaNote');
+        if (!lpEl || !volEl || !noteEl) return;
+
+        const p = this.params[this.shape];
+        const pi = Math.PI;
+        let lp = 0, vol = 0, note = '';
+
+        if (this.shape === 'prisma') {
+          const c = Math.hypot(p.a, p.b);
+          const lAlas = 0.5 * p.a * p.b;
+          const kAlas = p.a + p.b + c;
+          lp = 2 * lAlas + kAlas * p.t;
+          vol = lAlas * p.t;
+          note = `Sisi miring alas c = ${c.toFixed(2)} cm | Luas Alas = ${lAlas.toFixed(1)} cm² | LP = 2×L.Alas + K.Alas×t`;
+        } else if (this.shape === 'tabung') {
+          lp = 2 * pi * p.r * (p.r + p.t);
+          vol = pi * p.r * p.r * p.t;
+          note = `LP = 2πr(r + t) | V = πr²t (menggunakan π ≈ 3,1416)`;
+        } else if (this.shape === 'limas') {
+          const lAlas = p.s * p.s;
+          const tSegitiga = Math.hypot(p.s / 2, p.t);
+          const lTegak = 4 * (0.5 * p.s * tSegitiga);
+          lp = lAlas + lTegak;
+          vol = (1 / 3) * lAlas * p.t;
+          note = `Tinggi sisi tegak = ${tSegitiga.toFixed(2)} cm | LP = L.Alas + 4×L.Segitiga | V = ⅓×L.Alas×t`;
+        } else if (this.shape === 'kerucut') {
+          const s = Math.hypot(p.r, p.t);
+          lp = pi * p.r * (p.r + s);
+          vol = (1 / 3) * pi * p.r * p.r * p.t;
+          note = `Garis pelukis s = √(r² + t²) = ${s.toFixed(2)} cm | LP = πr(r + s) | V = ⅓πr²t`;
+        } else if (this.shape === 'bola') {
+          lp = 4 * pi * p.r * p.r;
+          vol = (4 / 3) * pi * p.r * p.r * p.r;
+          note = `LP = 4πr² | V = 4/3 πr³ (Bola tidak mempunyai jaring-jaring datar)`;
+        }
+
+        lpEl.textContent = lp.toFixed(2) + ' cm²';
+        volEl.textContent = vol.toFixed(2) + ' cm³';
+        noteEl.textContent = note;
+      },
+
+      // Proyeksi 3D ke 2D
+      project3D(x, y, z) {
+        // Rotasi X
+        const cosX = Math.cos(this.rotX), sinX = Math.sin(this.rotX);
+        const y1 = y * cosX - z * sinX;
+        const z1 = y * sinX + z * cosX;
+        // Rotasi Y
+        const cosY = Math.cos(this.rotY), sinY = Math.sin(this.rotY);
+        const x2 = x * cosY + z1 * sinY;
+        const z2 = -x * sinY + z1 * cosY;
+
+        const scale = (360 / (360 + z2)) * this.zoom * 11.2;
+        return {
+          x: this.canvas.width / 2 + x2 * scale,
+          y: this.canvas.height / 2 + y1 * scale,
+          z: z2
+        };
+      },
+
+      // Mengumpulkan poligon 3D untuk diurutkan berdasarkan kedalaman (Painter's Algorithm)
+      queuePoly(renderList, pts3D, fill, stroke = '#1e3a8a', label = '') {
+        const pts = pts3D.map(p => this.project3D(p[0], p[1], p[2]));
+        const avgZ = pts.reduce((acc, p) => acc + p.z, 0) / pts.length;
+        renderList.push({ pts, avgZ, fill, stroke, label });
+      },
+
+      flushPolys(renderList) {
+        renderList.sort((a, b) => b.avgZ - a.avgZ);
+        for (const poly of renderList) {
+          const pts = poly.pts;
+          this.ctx.beginPath();
+          this.ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) this.ctx.lineTo(pts[i].x, pts[i].y);
+          this.ctx.closePath();
+          this.ctx.fillStyle = poly.fill;
+          this.ctx.fill();
+          this.ctx.strokeStyle = poly.stroke;
+          this.ctx.lineWidth = 1.6;
+          this.ctx.lineJoin = 'round';
+          this.ctx.stroke();
+
+          if (poly.label && this.netProgress > 0.75) {
+            const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+            const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+            this.ctx.fillStyle = '#0f172a';
+            this.ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
+            this.ctx.textAlign = 'center';
+            this.ctx.fillText(poly.label, cx, cy + 4);
+          }
+        }
+      },
+
+      setManualNet(pctVal) {
+        const val = parseFloat(pctVal) / 100;
+        this.targetNet = val;
+        this.netProgress = val;
+        this.updateNetSliderUI();
+      },
+
+      updateNetSliderUI() {
+        const wrap = document.getElementById('netManualSliderWrap');
+        const slider = document.getElementById('netManualSlider');
+        const lbl = document.getElementById('netProgressLabel');
+        if (!wrap || !slider || !lbl) return;
+        if (this.shape === 'bola') {
+          wrap.style.display = 'none';
+          return;
+        }
+        wrap.style.display = 'block';
+        const pct = Math.round(this.netProgress * 100);
+        slider.value = pct;
+        if (pct === 0) lbl.textContent = '0% (Bangun 3D Tertutup Rapat)';
+        else if (pct === 100) lbl.textContent = '100% (Jaring-Jaring Datar Sempurna)';
+        else lbl.textContent = pct + '% (Proses Pelipatan...)';
+      },
+
+      renderScene() {
+        const ctx = this.ctx;
+        const w = this.canvas.width, h = this.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Interpolasi halus animasi buka/tutup jaring-jaring
+        const diff = this.targetNet - this.netProgress;
+        if (Math.abs(diff) > 0.001) {
+          this.netProgress += diff * 0.085;
+          // Saat dibuka penuh, arahkan kamera perlahan menghadap bidang datar agar jaring-jaring terlihat jelas
+          if (this.targetNet === 1 && !this.isDragging) {
+            this.rotX += (0.08 - this.rotX) * 0.06;
+            this.rotY += (0.0 - this.rotY) * 0.06;
+          }
+        } else {
+          this.netProgress = this.targetNet;
+        }
+        this.updateNetSliderUI();
+
+        const u = this.netProgress; // 0 = 3D tertutup presisi, 1 = jaring-jaring datar
+        const p = this.params[this.shape];
+        const polys = [];
+
+        if (this.shape === 'prisma') {
+          // PRISMA SEGITIGA SIKU-SIKU (sisi alas a, b, dan hipotenusa c = sqrt(a^2 + b^2))
+          // Saat u = 0: sayap kiri melipat 90 deg ke depan (+z), sayap kanan melipat sudut (180 - acos(a/c))
+          // sehingga ujung sayap kiri (-a/2, y, b) dan ujung sayap kanan bertemu TEPAT di titik siku-siku segitiga!
+          const a = p.a * 0.72, b = p.b * 0.72, t = p.t * 0.72;
+          const c = Math.hypot(a, b);
+          const halfT = t / 2;
+
+          // 1. Sisi Tegak Tengah (lebar a, tinggi t) diam di bidang z = 0
+          this.queuePoly(polys, [
+            [-a / 2, -halfT, 0], [a / 2, -halfT, 0],
+            [a / 2, halfT, 0], [-a / 2, halfT, 0]
+          ], 'rgba(59, 130, 246, 0.88)', '#1e3a8a', 'Sisi a');
+
+          // 2. Sayap Kiri (lebar b) berengsel di x = -a/2, sudut lipat tertutup = 90 deg (PI/2)
+          const foldLeft = (1 - u) * (Math.PI / 2);
+          const lx = -a / 2 - b * Math.cos(foldLeft);
+          const lz = b * Math.sin(foldLeft);
+          this.queuePoly(polys, [
+            [-a / 2, -halfT, 0], [lx, -halfT, lz],
+            [lx, halfT, lz], [-a / 2, halfT, 0]
+          ], 'rgba(96, 165, 250, 0.88)', '#1e3a8a', 'Sisi b');
+
+          // 3. Sayap Kanan (lebar c) berengsel di x = +a/2
+          // Sudut dalam segitiga antara sisi a dan sisi c adalah alpha = acos(a / c), sehingga sudut lipat luar = PI - alpha
+          const closedRightFold = Math.PI - Math.acos(a / c);
+          const foldRight = (1 - u) * closedRightFold;
+          const rx = a / 2 + c * Math.cos(foldRight);
+          const rz = c * Math.sin(foldRight);
+          this.queuePoly(polys, [
+            [a / 2, -halfT, 0], [rx, -halfT, rz],
+            [rx, halfT, rz], [a / 2, halfT, 0]
+          ], 'rgba(37, 99, 235, 0.86)', '#1e3a8a', 'Sisi c');
+
+          // 4. Tutup Atas Segitiga Siku-Siku berengsel di tepi atas sisi tengah (y = -halfT)
+          const capFold = (1 - u) * (Math.PI / 2);
+          const ty = -halfT - b * Math.cos(capFold);
+          const tz = b * Math.sin(capFold);
+          this.queuePoly(polys, [
+            [-a / 2, -halfT, 0], [a / 2, -halfT, 0], [-a / 2, ty, tz]
+          ], 'rgba(250, 204, 21, 0.92)', '#b45309', 'Tutup');
+
+          // 5. Alas Bawah Segitiga Siku-Siku berengsel di tepi bawah sisi tengah (y = +halfT)
+          const by = halfT + b * Math.cos(capFold);
+          this.queuePoly(polys, [
+            [-a / 2, halfT, 0], [a / 2, halfT, 0], [-a / 2, by, tz]
+          ], 'rgba(250, 204, 21, 0.92)', '#b45309', 'Alas');
+
+        } else if (this.shape === 'tabung') {
+          // TABUNG: Selimut melengkung isometrik (panjang busur selalu tetap = 2 * PI * r)
+          const r = p.r * 0.56, t = p.t * 0.75;
+          const halfT = t / 2;
+          const segs = 28;
+          const circum = 2 * Math.PI * r;
+          // Sudut buka selimut: 2*PI saat tertutup (u=0) -> mendekati 0 saat datar (u=1)
+          const thetaTotal = (1 - u) * Math.PI * 2;
+
+          for (let i = 0; i < segs; i++) {
+            const f1 = (i / segs) - 0.5;
+            const f2 = ((i + 1) / segs) - 0.5;
+            let x1, z1, x2, z2;
+            if (thetaTotal < 0.01) {
+              x1 = f1 * circum; z1 = 0;
+              x2 = f2 * circum; z2 = 0;
+            } else {
+              const curR = circum / thetaTotal;
+              const a1 = f1 * thetaTotal;
+              const a2 = f2 * thetaTotal;
+              x1 = curR * Math.sin(a1);
+              z1 = curR * (1 - Math.cos(a1));
+              x2 = curR * Math.sin(a2);
+              z2 = curR * (1 - Math.cos(a2));
+            }
+            this.queuePoly(polys, [
+              [x1, -halfT, z1], [x2, -halfT, z2],
+              [x2, halfT, z2], [x1, halfT, z1]
+            ], 'rgba(20, 184, 166, 0.85)', '#0f766e', i === Math.floor(segs / 2) ? 'Selimut (2πr × t)' : '');
+          }
+
+          // Tutup Atas & Alas Bawah Lingkaran berengsel tepat di garis singgung x = 0, z = 0
+          const capFold = (1 - u) * (Math.PI / 2);
+          const drawCircleCap = (dirY, lbl) => {
+            const pts = [];
+            const cSegs = 28;
+            for (let i = 0; i < cSegs; i++) {
+              const ang = (i / cSegs) * Math.PI * 2;
+              const cx = r * Math.cos(ang);
+              // Jarak dari garis engsel (0 .. 2r)
+              const distFromHinge = r * (1 + Math.sin(ang));
+              const py = dirY * (halfT + distFromHinge * Math.cos(capFold));
+              const pz = distFromHinge * Math.sin(capFold);
+              pts.push([cx, py, pz]);
+            }
+            this.queuePoly(polys, pts, 'rgba(94, 234, 212, 0.92)', '#0f766e', lbl);
+          };
+          drawCircleCap(-1, 'Tutup');
+          drawCircleCap(1, 'Alas');
+
+        } else if (this.shape === 'limas') {
+          // LIMAS PERSEGI BERATURAN:
+          // Panjang sisi alas = s, tinggi limas = t, tinggi sisi tegak segitiga = sqrt((s/2)^2 + t^2).
+          // Saat u = 0, keempat puncak segitiga bertemu tepat di titik (0, yBase - t, 0).
+          const s = p.s * 0.68, t = p.t * 0.72;
+          const hS = s / 2;
+          const yBase = 1.5;
+
+          // Alas Persegi di bidang y = yBase
+          this.queuePoly(polys, [
+            [-hS, yBase, -hS], [hS, yBase, -hS],
+            [hS, yBase, hS], [-hS, yBase, hS]
+          ], 'rgba(147, 51, 234, 0.88)', '#4c1d95', 'Alas');
+
+          const slantHeight = Math.hypot(hS, t);
+          // Sudut puncak segitiga dari vertikal: closedAngle = atan2(hS, t) -> flatAngle = PI/2
+          const closedAngle = Math.atan2(hS, t);
+          const angle = closedAngle + u * (Math.PI / 2 - closedAngle);
+          const horizOut = slantHeight * Math.sin(angle);
+          const vertUp = slantHeight * Math.cos(angle);
+
+          // 4 Sisi Tegak Segitiga
+          this.queuePoly(polys, [
+            [-hS, yBase, hS], [hS, yBase, hS], [0, yBase - vertUp, hS + horizOut]
+          ], 'rgba(192, 132, 252, 0.88)', '#581c87', 'Sisi 1');
+
+          this.queuePoly(polys, [
+            [-hS, yBase, -hS], [hS, yBase, -hS], [0, yBase - vertUp, -hS - horizOut]
+          ], 'rgba(168, 85, 247, 0.86)', '#581c87', 'Sisi 2');
+
+          this.queuePoly(polys, [
+            [-hS, yBase, -hS], [-hS, yBase, hS], [-hS - horizOut, yBase - vertUp, 0]
+          ], 'rgba(216, 180, 254, 0.90)', '#581c87', 'Sisi 3');
+
+          this.queuePoly(polys, [
+            [hS, yBase, -hS], [hS, yBase, hS], [hS + horizOut, yBase - vertUp, 0]
+          ], 'rgba(126, 34, 206, 0.86)', '#581c87', 'Sisi 4');
+
+        } else if (this.shape === 'kerucut') {
+          // KERUCUT:
+          // Garis pelukis s = sqrt(r^2 + t^2).
+          // Selimut kerucut adalah sektor lingkaran berjari-jari s dengan sudut pusat alpha = (2*PI*r)/s.
+          // Saat u = 0: selimut melingkar tertutup dengan puncak di (0, -t/2, 0) dan alas di y = +t/2.
+          // Saat u = 1: selimut membentang menjadi juring datar berjari-jari s di bidang z = 0,
+          // dan lingkaran alas berjari-jari r berengsel di titik tengah busur bawah juring!
+          const r = p.r * 0.56, t = p.t * 0.72;
+          const s = Math.hypot(r, t);
+          const yApex3D = -t / 2;
+          const yBase3D = t / 2;
+          const sectorAngle = (2 * Math.PI * r) / s;
+          const segs = 28;
+
+          // Posisi puncak juring datar agar seluruh jaring-jaring tetap terpusat di layar
+          const yApexFlat = -s * 0.75;
+
+          for (let i = 0; i < segs; i++) {
+            const f1 = (i / segs) - 0.5;
+            const f2 = ((i + 1) / segs) - 0.5;
+
+            // Titik 3D (u = 0): titik tengah busur (f = 0) berada di depan (+z)
+            const a1 = f1 * Math.PI * 2;
+            const a2 = f2 * Math.PI * 2;
+            const p3d1 = [r * Math.sin(a1), yBase3D, r * Math.cos(a1)];
+            const p3d2 = [r * Math.sin(a2), yBase3D, r * Math.cos(a2)];
+            const apex3d = [0, yApex3D, 0];
+
+            // Titik Juring Datar (u = 1) di bidang z = 0
+            const sa1 = f1 * sectorAngle;
+            const sa2 = f2 * sectorAngle;
+            const pFlat1 = [s * Math.sin(sa1), yApexFlat + s * Math.cos(sa1), 0];
+            const pFlat2 = [s * Math.sin(sa2), yApexFlat + s * Math.cos(sa2), 0];
+            const apexFlat = [0, yApexFlat, 0];
+
+            const mix = (v0, v1) => v0 + u * (v1 - v0);
+            this.queuePoly(polys, [
+              [mix(apex3d[0], apexFlat[0]), mix(apex3d[1], apexFlat[1]), mix(apex3d[2], apexFlat[2])],
+              [mix(p3d1[0], pFlat1[0]), mix(p3d1[1], pFlat1[1]), mix(p3d1[2], pFlat1[2])],
+              [mix(p3d2[0], pFlat2[0]), mix(p3d2[1], pFlat2[1]), mix(p3d2[2], pFlat2[2])]
+            ], 'rgba(251, 113, 133, 0.86)', '#be123c', i === Math.floor(segs / 2) ? 'Selimut (Juring)' : '');
+          }
+
+          // Lingkaran Alas berengsel di titik singgung depan (f = 0):
+          // Saat u = 0: titik engsel di (0, yBase3D, r), lingkaran mendatar di bidang y = yBase3D.
+          // Saat u = 1: titik engsel di (0, yApexFlat + s, 0), lingkaran menggantung datar di bawah juring (bidang z = 0).
+          const hingeY = yBase3D + u * ((yApexFlat + s) - yBase3D);
+          const hingeZ = r * (1 - u);
+          const baseTilt = (1 - u) * (Math.PI / 2); // PI/2 (horizontal 3D) -> 0 (vertikal datar z=0)
+
+          const basePts = [];
+          const bSegs = 28;
+          for (let i = 0; i < bSegs; i++) {
+            const ang = (i / bSegs) * Math.PI * 2;
+            const bx = r * Math.sin(ang);
+            // Jarak dari titik engsel (0 .. 2r) ke arah bawah/belakang
+            const radialOffset = r * (1 - Math.cos(ang));
+            const by = hingeY + radialOffset * Math.cos(baseTilt);
+            const bz = hingeZ - radialOffset * Math.sin(baseTilt);
+            basePts.push([bx, by, bz]);
+          }
+          this.queuePoly(polys, basePts, 'rgba(253, 164, 175, 0.92)', '#be123c', 'Alas');
+
+        } else if (this.shape === 'bola') {
+          const r = p.r * 0.72;
+          const center = this.project3D(0, 0, 0);
+          const edge = this.project3D(r, 0, 0);
+          const radPx = Math.abs(edge.x - center.x);
+
+          const grad = ctx.createRadialGradient(
+            center.x - radPx * 0.3, center.y - radPx * 0.3, radPx * 0.1,
+            center.x, center.y, radPx
+          );
+          grad.addColorStop(0, '#fef08a');
+          grad.addColorStop(0.55, '#f97316');
+          grad.addColorStop(1, '#9a3412');
+
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, radPx, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Garis lintang 3D untuk visualisasi permukaan bola
+          for (let lat = -0.5; lat <= 0.5; lat += 0.5) {
+            ctx.beginPath();
+            for (let i = 0; i <= 32; i++) {
+              const ang = (i / 32) * Math.PI * 2;
+              const rr = r * Math.cos(lat);
+              const pt = this.project3D(rr * Math.cos(ang), r * Math.sin(lat), rr * Math.sin(ang));
+              if (i === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+          return;
+        }
+
+        // Gambar seluruh poligon setelah diurutkan dari belakang ke depan
+        this.flushPolys(polys);
+      },
+
+      drawPoly(pts3D, fill, stroke = '#1e3a8a') {
+        const pts = pts3D.map(p => this.project3D(p[0], p[1], p[2]));
+        this.ctx.beginPath();
+        this.ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) this.ctx.lineTo(pts[i].x, pts[i].y);
+        this.ctx.closePath();
+        this.ctx.fillStyle = fill;
+        this.ctx.fill();
+        this.ctx.strokeStyle = stroke;
+        this.ctx.lineWidth = 1.8;
+        this.ctx.stroke();
+      },
+
+      renderScene() {
+        const ctx = this.ctx;
+        const w = this.canvas.width, h = this.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Interpolasi halus animasi jaring-jaring
+        this.netProgress += (this.targetNet - this.netProgress) * 0.08;
+        const u = this.netProgress; // 0 = 3D tertutup, 1 = jaring-jaring terbuka
+        const p = this.params[this.shape];
+
+        if (this.shape === 'prisma') {
+          // Prisma Segitiga yang dapat dibentangkan menjadi jaring-jaring
+          const a = p.a * 0.85, b = p.b * 0.85, t = p.t * 0.85;
+          const halfT = t / 2;
+          const angleFold = (1 - u) * (Math.PI / 2); // 90 deg tertutup -> 0 deg datar
+          // Sisi tengah (alas persegi panjang lebar a, tinggi t)
+          this.drawPoly([[-a/2, -halfT, 0], [a/2, -halfT, 0], [a/2, halfT, 0], [-a/2, halfT, 0]], 'rgba(59,130,246,0.82)');
+          // Sayap kiri (lebar b)
+          const lx = -a/2 - b * Math.cos(angleFold);
+          const lz = b * Math.sin(angleFold);
+          this.drawPoly([[-a/2, -halfT, 0], [lx, -halfT, lz], [lx, halfT, lz], [-a/2, halfT, 0]], 'rgba(96,165,250,0.82)');
+          // Sayap kanan (lebar c)
+          const c = Math.hypot(a, b);
+          const rx = a/2 + c * Math.cos(angleFold);
+          const rz = c * Math.sin(angleFold);
+          this.drawPoly([[a/2, -halfT, 0], [rx, -halfT, rz], [rx, halfT, rz], [a/2, halfT, 0]], 'rgba(29,78,216,0.78)');
+          // Tutup atas segitiga melipat dari sisi tengah
+          const topAngle = (1 - u) * (Math.PI / 2);
+          const ty = -halfT - b * Math.cos(topAngle);
+          const tz = b * Math.sin(topAngle);
+          this.drawPoly([[-a/2, -halfT, 0], [a/2, -halfT, 0], [-a/2, ty, tz]], 'rgba(250,204,21,0.88)', '#b45309');
+          // Alas bawah segitiga
+          const by = halfT + b * Math.cos(topAngle);
+          this.drawPoly([[-a/2, halfT, 0], [a/2, halfT, 0], [-a/2, by, tz]], 'rgba(250,204,21,0.88)', '#b45309');
+
+        } else if (this.shape === 'tabung') {
+          const r = p.r * 0.65, t = p.t * 0.85;
+          const halfT = t / 2;
+          const segs = 24;
+          const arcAngle = Math.PI * 2 * (1 - u * 0.999);
+          const flatWidth = 2 * Math.PI * r;
+
+          for (let i = 0; i < segs; i++) {
+            const f1 = i / segs, f2 = (i + 1) / segs;
+            let x1, z1, x2, z2;
+            if (u < 0.02) {
+              const a1 = f1 * Math.PI * 2, a2 = f2 * Math.PI * 2;
+              x1 = r * Math.cos(a1); z1 = r * Math.sin(a1);
+              x2 = r * Math.cos(a2); z2 = r * Math.sin(a2);
+            } else {
+              // Transisi melengkung ke persegi panjang datar
+              const curR = r / (1 - u * 0.92);
+              const span = flatWidth / curR;
+              const a1 = -span / 2 + f1 * span;
+              const a2 = -span / 2 + f2 * span;
+              x1 = curR * Math.sin(a1); z1 = curR * (1 - Math.cos(a1));
+              x2 = curR * Math.sin(a2); z2 = curR * (1 - Math.cos(a2));
+            }
+            this.drawPoly([[x1, -halfT, z1], [x2, -halfT, z2], [x2, halfT, z2], [x1, halfT, z1]], 'rgba(20,184,166,0.78)', '#0f766e');
+          }
+          // Tutup atas & alas bawah lingkaran
+          const capFold = (1 - u) * (Math.PI / 2);
+          const drawCap = (sign) => {
+            const pts = [];
+            for (let i = 0; i < 24; i++) {
+              const ang = (i / 24) * Math.PI * 2;
+              const cx = r * Math.cos(ang);
+              const localY = r * (1 + Math.sin(ang));
+              const py = sign * (halfT + localY * Math.cos(capFold));
+              const pz = localY * Math.sin(capFold);
+              pts.push([cx, py, pz]);
+            }
+            this.drawPoly(pts, 'rgba(94,234,212,0.88)', '#0f766e');
+          };
+          drawCap(-1);
+          drawCap(1);
+
+        } else if (this.shape === 'limas') {
+          const s = p.s * 0.75, t = p.t * 0.85;
+          const hS = s / 2;
+          // Alas persegi di y = 2
+          const yBase = 2;
+          this.drawPoly([[-hS, yBase, -hS], [hS, yBase, -hS], [hS, yBase, hS], [-hS, yBase, hS]], 'rgba(168,85,247,0.85)', '#581c87');
+          const slant = Math.hypot(hS, t);
+          const closedTilt = Math.atan2(hS, t);
+          const flatTilt = Math.PI / 2;
+          const tilt = closedTilt + u * (flatTilt - closedTilt);
+
+          // 4 sisi segitiga tegak membuka keluar
+          const dHoriz = slant * Math.sin(tilt);
+          const dVert = slant * Math.cos(tilt);
+          // Depan (+z)
+          this.drawPoly([[-hS, yBase, hS], [hS, yBase, hS], [0, yBase - dVert, hS + dHoriz]], 'rgba(192,132,252,0.85)', '#6b21a8');
+          // Belakang (-z)
+          this.drawPoly([[-hS, yBase, -hS], [hS, yBase, -hS], [0, yBase - dVert, -hS - dHoriz]], 'rgba(147,51,234,0.82)', '#6b21a8');
+          // Kiri (-x)
+          this.drawPoly([[-hS, yBase, -hS], [-hS, yBase, hS], [-hS - dHoriz, yBase - dVert, 0]], 'rgba(216,180,254,0.85)', '#6b21a8');
+          // Kanan (+x)
+          this.drawPoly([[hS, yBase, -hS], [hS, yBase, hS], [hS + dHoriz, yBase - dVert, 0]], 'rgba(126,34,206,0.82)', '#6b21a8');
+
+        } else if (this.shape === 'kerucut') {
+          const r = p.r * 0.65, t = p.t * 0.85;
+          const s = Math.hypot(r, t);
+          const yBase = 3;
+          // Alas lingkaran
+          const capFold = u * (Math.PI / 2);
+          const basePts = [];
+          for (let i = 0; i < 24; i++) {
+            const ang = (i / 24) * Math.PI * 2;
+            const bx = r * Math.cos(ang);
+            const local = r * (1 + Math.sin(ang));
+            const by = yBase + local * Math.sin(capFold);
+            const bz = (local - r) * Math.cos(capFold);
+            basePts.push([bx, by, bz]);
+          }
+          this.drawPoly(basePts, 'rgba(253,164,175,0.88)', '#be123c');
+
+          // Selimut kerucut menjadi juring lingkaran
+          const segs = 22;
+          const sectorAngle = (2 * Math.PI * r) / s;
+          for (let i = 0; i < segs; i++) {
+            const f1 = i / segs, f2 = (i + 1) / segs;
+            // Posisi 3D kerucut
+            const a1 = f1 * Math.PI * 2, a2 = f2 * Math.PI * 2;
+            const x3d1 = r * Math.cos(a1), z3d1 = r * Math.sin(a1), y3d1 = yBase;
+            const x3d2 = r * Math.cos(a2), z3d2 = r * Math.sin(a2), y3d2 = yBase;
+            const apex3d = [0, yBase - t, 0];
+
+            // Posisi juring datar (u=1)
+            const sa1 = -sectorAngle / 2 + f1 * sectorAngle;
+            const sa2 = -sectorAngle / 2 + f2 * sectorAngle;
+            const apexFlat = [0, yBase - s, 0];
+            const xFlat1 = s * Math.sin(sa1), yFlat1 = yBase - s + s * Math.cos(sa1), zFlat1 = 0;
+            const xFlat2 = s * Math.sin(sa2), yFlat2 = yBase - s + s * Math.cos(sa2), zFlat2 = 0;
+
+            const lerp = (v0, v1) => v0 + u * (v1 - v0);
+            this.drawPoly([
+              [lerp(apex3d[0], apexFlat[0]), lerp(apex3d[1], apexFlat[1]), lerp(apex3d[2], apexFlat[2])],
+              [lerp(x3d1, xFlat1), lerp(y3d1, yFlat1), lerp(z3d1, zFlat1)],
+              [lerp(x3d2, xFlat2), lerp(y3d2, yFlat2), lerp(z3d2, zFlat2)]
+            ], 'rgba(251,113,133,0.82)', '#be123c');
+          }
+
+        } else if (this.shape === 'bola') {
+          const r = p.r * 0.72;
+          const center = this.project3D(0, 0, 0);
+          const edge = this.project3D(r, 0, 0);
+          const radPx = Math.abs(edge.x - center.x);
+
+          const grad = ctx.createRadialGradient(
+            center.x - radPx * 0.3, center.y - radPx * 0.3, radPx * 0.1,
+            center.x, center.y, radPx
+          );
+          grad.addColorStop(0, '#fef08a');
+          grad.addColorStop(0.55, '#f97316');
+          grad.addColorStop(1, '#9a3412');
+
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, radPx, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Garis lintang & bujur 3D untuk visualisasi permukaan bola
+          for (let lat = -0.5; lat <= 0.5; lat += 0.5) {
+            ctx.beginPath();
+            for (let i = 0; i <= 32; i++) {
+              const ang = (i / 32) * Math.PI * 2;
+              const rr = r * Math.cos(lat);
+              const pt = this.project3D(rr * Math.cos(ang), r * Math.sin(lat), rr * Math.sin(ang));
+              if (i === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        }
+      },
+
+      loop() {
+        if (this.canvas && document.getElementById('screen-simulasi').classList.contains('active')) {
+          if (!this.isDragging && this.targetNet === 0) {
+            this.rotY += 0.005;
+          }
+          this.renderScene();
+        }
+        requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    /* ========================================================================
+       5. PRAKTIKUM (5 KEGIATAN LENGKAP)
+       ======================================================================== */
+    const PRAKTIKUM_DATA = {
+      1: {
+        title: 'PRAKTIKUM 1: Membuat Prisma Segitiga dari Karton',
+        tujuan: 'Mengonstruksi bangun ruang prisma segitiga dari pola jaring-jaring karton dan membuktikan rumus luas permukaannya.',
+        alat: 'Kertas karton tebal, penggaris, pensil, jangka, gunting, dan lem kertas.',
+        langkah: [
+          'Gambarlah 3 buah persegi panjang berdampingan dengan lebar masing-masing 6 cm, 8 cm, dan 10 cm, serta tinggi 12 cm.',
+          'Tambahkan 2 segitiga siku-siku (sisi 6 cm, 8 cm, 10 cm) pada sisi atas dan bawah persegi panjang tengah sebagai alas dan tutup.',
+          'Gunting pola jaring-jaring dengan rapi, lipat sepanjang garis rusuk, lalu rekatkan dengan lem.'
+        ],
+        svg: `<svg width="220" height="100" viewBox="0 0 220 100" style="margin:auto;display:block;">
+          <rect x="40" y="30" width="35" height="40" fill="#bfdbfe" stroke="#1d4ed8"/>
+          <rect x="75" y="30" width="45" height="40" fill="#93c5fd" stroke="#1d4ed8"/>
+          <rect x="120" y="30" width="55" height="40" fill="#60a5fa" stroke="#1d4ed8"/>
+          <polygon points="75,30 120,30 92,8" fill="#fde047" stroke="#ca8a04"/>
+          <polygon points="75,70 120,70 92,92" fill="#fde047" stroke="#ca8a04"/>
+        </svg>`,
+        pertanyaan: 'Bagaimana hubungan antara keliling segitiga alas dengan panjang total ketiga persegi panjang selimut prisma?',
+        kesimpulanHint: 'Luas permukaan prisma sama dengan jumlah luas dua segitiga alas ditambah luas persegi panjang besar yang panjangnya sama dengan keliling alas.'
+      },
+      2: {
+        title: 'PRAKTIKUM 2: Membuat Tabung dari Persegi Panjang dan Dua Lingkaran',
+        tujuan: 'Menemukan hubungan antara keliling lingkaran alas dengan panjang selimut tabung.',
+        alat: 'Karton manila, jangka, penggaris, gunting, dan selotip.',
+        langkah: [
+          'Buatlah 2 lingkaran berjari-jari r = 3,5 cm (keliling = 2 × 22/7 × 3,5 = 22 cm).',
+          'Buatlah 1 persegi panjang berukuran panjang 22 cm dan lebar (tinggi tabung) 10 cm.',
+          'Gulung persegi panjang hingga membentuk silinder, lalu pasang kedua lingkaran pada bagian atas dan bawah.'
+        ],
+        svg: `<svg width="220" height="100" viewBox="0 0 220 100" style="margin:auto;display:block;">
+          <circle cx="110" cy="18" r="14" fill="#5eead4" stroke="#0f766e"/>
+          <rect x="55" y="34" width="110" height="32" fill="#2dd4bf" stroke="#0f766e"/>
+          <circle cx="110" cy="82" r="14" fill="#5eead4" stroke="#0f766e"/>
+        </svg>`,
+        pertanyaan: 'Mengapa panjang persegi panjang selimut tabung harus dibuat tepat sama dengan 2πr?',
+        kesimpulanHint: 'Selimut tabung melingkari tepi lingkaran alas secara penuh sehingga panjangnya sama dengan keliling lingkaran (2πr).'
+      },
+      3: {
+        title: 'PRAKTIKUM 3: Membuat Limas Segiempat dari Jaring-Jaring',
+        tujuan: 'Memahami struktur titik puncak, tinggi limas, dan tinggi sisi tegak segitiga pada limas.',
+        alat: 'Kertas karton, penggaris, busur derajat, gunting, dan lem.',
+        langkah: [
+          'Gambarlah persegi berukuran 8 cm × 8 cm di tengah karton sebagai alas limas.',
+          'Pada keempat sisi persegi, gambarlah segitiga sama kaki dengan alas 8 cm dan tinggi segitiga 10 cm.',
+          'Lipat keempat segitiga ke atas hingga bertemu di satu titik puncak dan rekatkan.'
+        ],
+        svg: `<svg width="220" height="100" viewBox="0 0 220 100" style="margin:auto;display:block;">
+          <rect x="92" y="32" width="36" height="36" fill="#c084fc" stroke="#6b21a8"/>
+          <polygon points="92,32 128,32 110,6" fill="#e9d5ff" stroke="#6b21a8"/>
+          <polygon points="92,68 128,68 110,94" fill="#e9d5ff" stroke="#6b21a8"/>
+          <polygon points="92,32 92,68 64,50" fill="#e9d5ff" stroke="#6b21a8"/>
+          <polygon points="128,32 128,68 156,50" fill="#e9d5ff" stroke="#6b21a8"/>
+        </svg>`,
+        pertanyaan: 'Apakah tinggi segitiga pada sisi tegak sama dengan tinggi limas? Jelaskan perbedaan keduanya!',
+        kesimpulanHint: 'Tinggi sisi tegak adalah sisi miring pada segitiga siku-siku yang dibentuk oleh tinggi limas dan setengah panjang sisi alas.'
+      },
+      4: {
+        title: 'PRAKTIKUM 4: Membuat Kerucut dari Juring Lingkaran dan Alas Lingkaran',
+        tujuan: 'Membuktikan rumus luas selimut kerucut LP_selimut = πrs melalui juring lingkaran.',
+        alat: 'Karton, jangka, busur derajat, gunting, dan lem.',
+        langkah: [
+          'Buatlah lingkaran alas berjari-jari r = 5 cm (keliling = 10π cm).',
+          'Buatlah juring lingkaran besar berjari-jari s = 10 cm dengan sudut pusat 180° (panjang busur = ½ × 2π(10) = 10π cm).',
+          'Pertemukan kedua jari-jari juring dan tempelkan pada lingkaran alas.'
+        ],
+        svg: `<svg width="220" height="100" viewBox="0 0 220 100" style="margin:auto;display:block;">
+          <path d="M110,10 L65,55 A62,62 0 0,0 155,55 Z" fill="#fda4af" stroke="#be123c"/>
+          <circle cx="110" cy="78" r="16" fill="#fb7185" stroke="#be123c"/>
+        </svg>`,
+        pertanyaan: 'Bagaimana hubungan antara panjang busur juring lingkaran dengan keliling lingkaran alas kerucut?',
+        kesimpulanHint: 'Panjang busur juring sama dengan keliling lingkaran alas (2πr), sehingga luas juring menghasilkan rumus luas selimut πrs.'
+      },
+      5: {
+        title: 'PRAKTIKUM 5: Menyelidiki Pengaruh Perubahan Ukuran terhadap Luas Permukaan & Volume',
+        tujuan: 'Membuktikan hukum perubahan proporsional (k, k², dan k³) menggunakan simulasi digital.',
+        alat: 'Menu Simulasi 3D pada aplikasi Petualangan Bangun Ruang.',
+        langkah: [
+          'Buka Menu Simulasi, pilih Tabung dengan r = 4 cm dan t = 5 cm (skala awal k = 1). Catat LP dan Volumenya.',
+          'Ubah ukuran menjadi 2 kali lipat (k = 2), yaitu r = 8 cm dan t = 10 cm. Catat LP dan Volumenya.',
+          'Ubah ukuran menjadi 3 kali lipat (k = 3), yaitu r = 12 cm dan t = 15 cm. Bandingkan rasionya.'
+        ],
+        svg: `<svg width="220" height="100" viewBox="0 0 220 100" style="margin:auto;display:block;">
+          <rect x="30" y="65" width="22" height="25" fill="#93c5fd" stroke="#1d4ed8"/>
+          <rect x="75" y="40" width="44" height="50" fill="#60a5fa" stroke="#1d4ed8"/>
+          <rect x="140" y="15" width="66" height="75" fill="#2563eb" stroke="#1e3a8a"/>
+        </svg>`,
+        pertanyaan: 'Jika jari-jari dan tinggi tabung diperbesar 3 kali lipat, menjadi berapa kali lipat luas permukaan dan volumenya?',
+        kesimpulanHint: 'Luas permukaan menjadi 3² = 9 kali lipat, sedangkan volume menjadi 3³ = 27 kali lipat.'
+      }
+    };
+
+    function switchPraktikum(num, btnEl) {
+      AudioEngine.playSFX('click');
+      if (btnEl) {
+        document.querySelectorAll('#praktikumTabs .bab-tab').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+      const d = PRAKTIKUM_DATA[num];
+      document.getElementById('praktikumContentContainer').innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h3 class="card-title">${d.title}</h3>
+            <button type="button" class="btn-speaker" onclick="AudioEngine.speak('${d.title}. Tujuan: ${d.tujuan}')">🔊 Dengarkan Petunjuk</button>
+          </div>
+          <p><strong>🎯 Tujuan:</strong> ${d.tujuan}</p>
+          <p style="margin-top:4px;"><strong>🧰 Alat dan Bahan:</strong> ${d.alat}</p>
+
+          <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:14px;align-items:center;margin:12px 0;">
+            <div>
+              <strong>📋 Langkah Kerja:</strong>
+              <ol style="margin-left:20px;margin-top:6px;font-size:0.92rem;">
+                ${d.langkah.map(l => `<li>${l}</li>`).join('')}
+              </ol>
+            </div>
+            <div style="background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;text-align:center;">
+              ${d.svg}
+              <small>Ilustrasi Pola Praktikum ${num}</small>
+            </div>
+          </div>
+
+          <strong>📊 Tabel Pengamatan (Dapat Diisi):</strong>
+          <table class="data-table">
+            <thead>
+              <tr><th>Percobaan</th><th>Ukuran Rusuk / Jari-jari</th><th>Luas Permukaan (cm²)</th><th>Volume (cm³)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Model 1 (Awal)</td><td><input class="input-field" placeholder="Contoh: r = 4 cm, t = 5 cm"></td><td><input class="input-field" placeholder="Isi hasil..."></td><td><input class="input-field" placeholder="Isi hasil..."></td></tr>
+              <tr><td>Model 2 (Diperbesar)</td><td><input class="input-field" placeholder="Contoh: r = 8 cm, t = 10 cm"></td><td><input class="input-field" placeholder="Isi hasil..."></td><td><input class="input-field" placeholder="Isi hasil..."></td></tr>
+            </tbody>
+          </table>
+
+          <p style="margin-top:10px;"><strong>❓ Pertanyaan Analisis:</strong> ${d.pertanyaan}</p>
+          <textarea class="textarea-field" rows="2" placeholder="Tuliskan jawaban analisismu di sini..." style="margin-top:6px;"></textarea>
+
+          <p style="margin-top:10px;"><strong>💡 Kesimpulan Praktikum:</strong></p>
+          <textarea class="textarea-field" rows="2" placeholder="${d.kesimpulanHint}" style="margin-top:6px;"></textarea>
+
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-turquoise" onclick="AudioEngine.playSFX('correct'); showToast('Laporan Praktikum ${num} berhasil dicatat!')">✅ Simpan Catatan Praktikum</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       6. MENU GAME (4 PERMAINAN INTERAKTIF BERTINGKAT)
+       ======================================================================== */
+    const GameEngine = {
+      currentGame: 1,
+      qIndex: 0,
+      score: 0,
+      answered: false,
+      timerInterval: null,
+      timeLeft: 15,
+
+      games: {
+        1: {
+          name: 'GAME 1: TEBAK BANGUN RUANG',
+          desc: 'Tebak nama bangun ruang berdasarkan gambar dan ciri-ciri geometrinya!',
+          questions: [
+            {
+              prompt: 'Aku memiliki 3 sisi (2 lingkaran kongruen dan 1 selimut lengkung), 2 rusuk lengkung, dan 0 titik sudut. Siapakah aku?',
+              svg: `<svg width="90" height="90" viewBox="0 0 90 90"><path d="M22,22 L22,68 A23,9 0 0,0 68,68 L68,22 Z" fill="#14b8a6"/><ellipse cx="45" cy="22" rx="23" ry="9" fill="#5eead4"/></svg>`,
+              options: ['Kerucut', 'Tabung', 'Bola', 'Prisma Segitiga'],
+              correct: 1
+            },
+            {
+              prompt: 'Aku memiliki 5 sisi, 8 rusuk, dan 5 titik sudut. Alas berbentuk segiempat dan sisi tegakku berbentuk segitiga bertemu di puncak.',
+              svg: `<svg width="90" height="90" viewBox="0 0 90 90"><polygon points="45,10 15,72 52,82" fill="#a855f7"/><polygon points="45,10 52,82 76,65" fill="#7e22ce"/></svg>`,
+              options: ['Limas Segiempat', 'Prisma Segiempat', 'Kerucut', 'Limas Segitiga'],
+              correct: 0
+            },
+            {
+              prompt: 'Aku hanya memiliki 1 sisi lengkung, 0 rusuk, dan 0 titik sudut. Semua titik permukaanku berjarak sama dari titik pusat.',
+              svg: `<svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="32" fill="#f97316"/></svg>`,
+              options: ['Tabung', 'Kerucut', 'Bola', 'Kubus'],
+              correct: 2
+            },
+            {
+              prompt: 'Aku memiliki 2 sisi (1 lingkaran alas & 1 selimut lengkung), 1 rusuk lengkung, dan 1 titik puncak.',
+              svg: `<svg width="90" height="90" viewBox="0 0 90 90"><path d="M45,10 L18,72 A27,9 0 0,0 72,72 Z" fill="#fb7185"/><ellipse cx="45" cy="72" rx="27" ry="9" fill="#fda4af"/></svg>`,
+              options: ['Limas Segitiga', 'Tabung', 'Kerucut', 'Prisma'],
+              correct: 2
+            },
+            {
+              prompt: 'Aku bangun ruang sisi datar dengan 5 sisi, 9 rusuk, dan 6 titik sudut. Alas dan tutupku berbentuk segitiga kongruen.',
+              svg: `<svg width="90" height="90" viewBox="0 0 90 90"><polygon points="20,25 70,25 45,10" fill="#93c5fd"/><rect x="20" y="25" width="50" height="48" fill="#3b82f6"/></svg>`,
+              options: ['Limas Segitiga', 'Prisma Segitiga', 'Balok', 'Kubus'],
+              correct: 1
+            }
+          ]
+        },
+        2: {
+          name: 'GAME 2: PASANGKAN RUMUS',
+          desc: 'Pilih rumus Luas Permukaan atau Volume yang tepat untuk setiap bangun ruang!',
+          questions: [
+            {
+              prompt: 'Manakah rumus LUAS PERMUKAAN TABUNG dengan jari-jari r dan tinggi t?',
+              svg: '',
+              options: ['LP = πr(r + s)', 'LP = 2πr(r + t)', 'LP = 4πr²', 'LP = πr²t'],
+              correct: 1
+            },
+            {
+              prompt: 'Manakah rumus VOLUME BOLA dengan jari-jari r?',
+              svg: '',
+              options: ['V = 4πr²', 'V = 1/3 × πr²t', 'V = 4/3 × πr³', 'V = 2πr³'],
+              correct: 2
+            },
+            {
+              prompt: 'Manakah rumus LUAS PERMUKAAN KERUCUT dengan jari-jari r dan garis pelukis s?',
+              svg: '',
+              options: ['LP = πr(r + s)', 'LP = 2πr(r + t)', 'LP = 1/3 × πr²t', 'LP = πrs²'],
+              correct: 0
+            },
+            {
+              prompt: 'Manakah rumus VOLUME LIMAS dengan luas alas L_alas dan tinggi t?',
+              svg: '',
+              options: ['V = L_alas × t', 'V = 1/2 × L_alas × t', 'V = 1/3 × L_alas × t', 'V = 4/3 × L_alas × t'],
+              correct: 2
+            },
+            {
+              prompt: 'Manakah rumus LUAS PERMUKAAN PRISMA secara umum?',
+              svg: '',
+              options: ['LP = L_alas × t', 'LP = 2 × L_alas + K_alas × t', 'LP = L_alas + 4 × L_sisi', 'LP = 2 × K_alas × t'],
+              correct: 1
+            }
+          ]
+        },
+        3: {
+          name: 'GAME 3: PUZZLE JARING-JARING',
+          desc: 'Identifikasi komposisi bidang datar pembentuk jaring-jaring bangun ruang!',
+          questions: [
+            {
+              prompt: 'Sebuah jaring-jaring terdiri atas 1 persegi panjang berukuran 44 cm × 10 cm dan 2 lingkaran berjari-jari 7 cm. Bangun ruang apakah yang terbentuk?',
+              svg: '',
+              options: ['Kerucut', 'Tabung', 'Prisma Segiempat', 'Bola'],
+              correct: 1
+            },
+            {
+              prompt: 'Jaring-jaring yang tersusun atas 1 juring lingkaran dan 1 lingkaran penuh akan membentuk...',
+              svg: '',
+              options: ['Tabung', 'Limas Segitiga', 'Kerucut', 'Prisma Segitiga'],
+              correct: 2
+            },
+            {
+              prompt: 'Jaring-jaring yang terdiri dari 1 persegi di bagian tengah dan 4 segitiga sama kaki di keempat sisinya membentuk...',
+              svg: '',
+              options: ['Prisma Segiempat', 'Limas Segiempat', 'Prisma Segitiga', 'Kerucut'],
+              correct: 1
+            },
+            {
+              prompt: 'Mengapa tidak ada pilihan jaring-jaring datar untuk bangun ruang Bola?',
+              svg: '',
+              options: [
+                'Karena bola terlalu berat',
+                'Karena permukaan bola melengkung ganda ke segala arah sehingga tidak dapat direbahkan datar tanpa distorsi',
+                'Karena bola memiliki 4 titik sudut',
+                'Karena bola memiliki alas lingkaran'
+              ],
+              correct: 1
+            },
+            {
+              prompt: 'Jika 3 persegi panjang kongruen digabungkan berdampingan dan diberi 2 segitiga sama sisi di ujung atas dan bawahnya, maka terbentuk...',
+              svg: '',
+              options: ['Limas Segitiga', 'Prisma Segitiga', 'Tabung', 'Balok'],
+              correct: 1
+            }
+          ]
+        },
+        4: {
+          name: 'GAME 4: TANTANGAN PROFESOR (BATAS WAKTU)',
+          desc: 'Jawab soal hitungan cepat sebelum waktu 15 detik habis!',
+          questions: [
+            {
+              prompt: 'Hitung Volume Tabung jika jari-jari r = 7 cm dan tinggi t = 10 cm (π = 22/7)!',
+              svg: '',
+              options: ['440 cm³', '1.540 cm³', '770 cm³', '220 cm³'],
+              correct: 1
+            },
+            {
+              prompt: 'Hitung Luas Permukaan Bola berjari-jari r = 7 cm (π = 22/7)!',
+              svg: '',
+              options: ['154 cm²', '308 cm²', '616 cm²', '1.232 cm²'],
+              correct: 2
+            },
+            {
+              prompt: 'Sebuah kerucut memiliki r = 3 cm dan t = 4 cm. Berapa panjang garis pelukis (s) kerucut tersebut?',
+              svg: '',
+              options: ['5 cm', '7 cm', '12 cm', '25 cm'],
+              correct: 0
+            },
+            {
+              prompt: 'Volume sebuah limas persegi adalah 100 cm³ dan luas alasnya 25 cm². Berapa tinggi limas tersebut?',
+              svg: '',
+              options: ['4 cm', '8 cm', '12 cm', '15 cm'],
+              correct: 2
+            },
+            {
+              prompt: 'Rusuk sebuah kubus diperbesar 2 kali semula (k = 2). Menjadi berapa kali lipat VOLUMENYA?',
+              svg: '',
+              options: ['2 kali', '4 kali', '6 kali', '8 kali'],
+              correct: 3
+            }
+          ]
+        }
+      },
+
+      selectGame(num, btnEl) {
+        this.stopTimer();
+        this.currentGame = num;
+        this.qIndex = 0;
+        this.score = 0;
+        this.answered = false;
+        if (btnEl) {
+          document.querySelectorAll('#screen-game .bab-tab').forEach(b => b.classList.remove('active'));
+          btnEl.classList.add('active');
+        }
+        this.renderQuestion();
+      },
+
+      stopTimer() {
+        if (this.timerInterval) {
+          clearInterval(this.timerInterval);
+          this.timerInterval = null;
+        }
+      },
+
+      startTimerIfNeeded() {
+        this.stopTimer();
+        if (this.currentGame !== 4) return;
+        this.timeLeft = 15;
+        this.timerInterval = setInterval(() => {
+          this.timeLeft--;
+          const el = document.getElementById('gameTimerBadge');
+          if (el) el.textContent = '⏱️ Waktu: ' + this.timeLeft + ' dtk';
+          if (this.timeLeft <= 0) {
+            this.stopTimer();
+            if (!this.answered) {
+              this.handleAnswer(-1); // Waktu habis
+            }
+          }
+        }, 1000);
+      },
+
+      renderQuestion() {
+        const g = this.games[this.currentGame];
+        const card = document.getElementById('gameArenaCard');
+
+        if (this.qIndex >= g.questions.length) {
+          this.stopTimer();
+          const stars = this.score >= 40 ? '⭐⭐⭐' : (this.score >= 20 ? '⭐⭐' : '⭐');
+          AudioEngine.playSFX('correct');
+          AudioEngine.speak('Permainan selesai! Skor akhir kamu adalah ' + this.score + ' poin.');
+          card.innerHTML = `
+            <div class="trophy-banner">
+              <div style="font-size:3.5rem;">🏆</div>
+              <div style="font-size:2rem;margin:4px 0;">${stars}</div>
+              <h2 style="color:#9a3412;">SELAMAT! MISI SELESAI!</h2>
+              <p style="font-size:1.1rem;font-weight:800;margin:8px 0;">Skor Akhir Kamu: ${this.score} / ${g.questions.length * 10} Poin</p>
+              <button type="button" class="btn btn-primary" onclick="GameEngine.selectGame(${this.currentGame})">🔄 MAIN LAGI</button>
+            </div>
+          `;
+          return;
+        }
+
+        const q = g.questions[this.qIndex];
+        this.answered = false;
+
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h3 style="color:var(--primary-blue-dark);">${g.name}</h3>
+              <small style="color:var(--text-muted);">${g.desc}</small>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${this.currentGame === 4 ? `<span id="gameTimerBadge" class="brand-badge" style="background:#dc2626;font-size:0.85rem;">⏱️ Waktu: 15 dtk</span>` : ''}
+              <span class="brand-badge" style="background:#0d9488;font-size:0.85rem;">Soal ${this.qIndex + 1}/${g.questions.length}</span>
+              <span class="brand-badge" style="background:#f97316;font-size:0.85rem;">Skor: ${this.score}</span>
+            </div>
+          </div>
+
+          <div class="formula-box" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            ${q.svg ? `<div>${q.svg}</div>` : ''}
+            <div style="flex:1;font-size:1.02rem;font-weight:700;">${q.prompt}</div>
+          </div>
+
+          <div id="gameOptionsList" style="margin-top:12px;">
+            ${q.options.map((opt, idx) => `
+              <button type="button" class="game-option-btn" id="gOpt_${idx}" onclick="GameEngine.handleAnswer(${idx})">
+                <span style="background:#e0e7ff;color:#1e3a8a;padding:3px 9px;border-radius:6px;">${String.fromCharCode(65 + idx)}</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="gameFeedbackBox" style="margin-top:10px;font-weight:700;"></div>
+        `;
+
+        this.startTimerIfNeeded();
+      },
+
+      handleAnswer(selectedIdx) {
+        if (this.answered) return;
+        this.answered = true;
+        this.stopTimer();
+
+        const g = this.games[this.currentGame];
+        const q = g.questions[this.qIndex];
+        const fb = document.getElementById('gameFeedbackBox');
+
+        q.options.forEach((_, idx) => {
+          const btn = document.getElementById('gOpt_' + idx);
+          if (btn) {
+            btn.disabled = true;
+            if (idx === q.correct) btn.classList.add('correct');
+            else if (idx === selectedIdx) btn.classList.add('wrong');
+          }
+        });
+
+        if (selectedIdx === q.correct) {
+          this.score += 10;
+          AudioEngine.playSFX('correct');
+          fb.innerHTML = `<div style="background:#dcfce7;color:#14532d;padding:12px;border-radius:10px;">🎉 Hebat! Jawabanmu BENAR (+10 Poin)!</div>`;
+        } else {
+          AudioEngine.playSFX('wrong');
+          const reason = selectedIdx === -1 ? 'Waktu habis!' : 'Kurang tepat!';
+          fb.innerHTML = `<div style="background:#fee2e2;color:#7f1d1d;padding:12px;border-radius:10px;">❌ ${reason} Jawaban yang benar adalah <strong>${q.options[q.correct]}</strong>.</div>`;
+        }
+
+        fb.innerHTML += `<button type="button" class="btn btn-blue" style="margin-top:10px;" onclick="GameEngine.nextQuestion()">Soal Berikutnya ➡️</button>`;
+      },
+
+      nextQuestion() {
+        this.qIndex++;
+        this.renderQuestion();
+      }
+    };
+
+    /* ========================================================================
+       7. MENU EVALUASI (20 SOAL PILIHAN GANDA + PEMBAHASAN)
+       ======================================================================== */
+    const EVAL_QUESTIONS = [
+      // Nomor 1-4: Unsur dan jaring-jaring bangun ruang
+      {
+        q: '1. Banyak sisi, rusuk, dan titik sudut pada sebuah prisma segitiga berturut-turut adalah...',
+        opts: ['5, 9, dan 6', '5, 8, dan 5', '6, 9, dan 5', '4, 6, dan 4'],
+        ans: 0,
+        exp: 'Prisma segi-n memiliki (n+2) sisi, 3n rusuk, dan 2n titik sudut. Untuk prisma segitiga (n=3): sisi = 3 + 2 = 5, rusuk = 3 × 3 = 9, dan titik sudut = 2 × 3 = 6.'
+      },
+      {
+        q: '2. Sebuah jaring-jaring bangun ruang tersusun atas satu buah persegi panjang dan dua buah lingkaran yang kongruen. Bangun ruang yang dimaksud adalah...',
+        opts: ['Kerucut', 'Bola', 'Tabung', 'Limas'],
+        ans: 2,
+        exp: 'Jaring-jaring tabung terdiri atas 2 lingkaran kongruen (alas dan tutup) serta 1 persegi panjang sebagai selimut tabung dengan panjang 2πr dan lebar t.'
+      },
+      {
+        q: '3. Unsur-unsur yang dimiliki oleh bangun ruang kerucut adalah...',
+        opts: [
+          '2 sisi, 1 rusuk lengkung, dan 1 titik puncak',
+          '3 sisi, 2 rusuk lengkung, dan 0 titik sudut',
+          '2 sisi, 2 rusuk lengkung, dan 1 titik sudut',
+          '1 sisi lengkung, 0 rusuk, dan 1 titik puncak'
+        ],
+        ans: 0,
+        exp: 'Kerucut dibatasi oleh 1 alas lingkaran dan 1 selimut lengkung (2 sisi), memiliki 1 rusuk lengkung pada pertemuan alas dan selimut, serta 1 titik puncak.'
+      },
+      {
+        q: '4. Mengapa bangun ruang bola tidak mempunyai jaring-jaring datar yang dapat dibentuk dari potongan bidang datar biasa?',
+        opts: [
+          'Karena bola tidak memiliki jari-jari',
+          'Karena permukaan bola melengkung ganda ke segala arah sehingga tidak dapat direbahkan ke bidang datar tanpa distorsi',
+          'Karena bola tersusun dari banyak persegi panjang',
+          'Karena bola memiliki tak hingga titik sudut'
+        ],
+        ans: 1,
+        exp: 'Permukaan bola melengkung secara seragam ke segala arah sehingga tidak dapat dibentangkan menjadi bidang datar biasa tanpa mengalami peregangan, lipatan, atau robekan.'
+      },
+
+      // Nomor 5-8: Luas permukaan bangun ruang (prisma, tabung, bola, limas, dan kerucut)
+      {
+        q: '5. Sebuah prisma tegak alasnya berbentuk segitiga siku-siku dengan panjang sisi 6 cm, 8 cm, dan 10 cm. Jika tinggi prisma 15 cm, maka luas permukaan prisma tersebut adalah...',
+        opts: ['360 cm²', '384 cm²', '408 cm²', '432 cm²'],
+        ans: 2,
+        exp: 'Luas alas = ½ × 6 × 8 = 24 cm². Keliling alas = 6 + 8 + 10 = 24 cm. Menggunakan LP = 2 × Luas alas + Keliling alas × t: LP = 2(24) + 24(15) = 48 + 360 = 408 cm².'
+      },
+      {
+        q: '6. Sebuah tabung tertutup memiliki jari-jari alas 7 cm dan tinggi 13 cm. Dengan π = 22/7, luas permukaan tabung tersebut adalah...',
+        opts: ['440 cm²', '572 cm²', '880 cm²', '2.002 cm²'],
+        ans: 2,
+        exp: 'Menggunakan rumus LP = 2πr(r + t): LP = 2 × (22/7) × 7 × (7 + 13) = 44 × 20 = 880 cm².'
+      },
+      {
+        q: '7. Luas permukaan sebuah bola yang memiliki diameter 20 cm (π = 3,14) adalah...',
+        opts: ['314 cm²', '628 cm²', '1.256 cm²', '5.024 cm²'],
+        ans: 2,
+        exp: 'Diameter d = 20 cm sehingga jari-jari r = 10 cm. Menggunakan LP = 4πr²: LP = 4 × 3,14 × 10² = 4 × 3,14 × 100 = 1.256 cm².'
+      },
+      {
+        q: '8. Sebuah limas memiliki alas persegi dengan panjang sisi 10 cm dan tinggi setiap segitiga sisi tegaknya 13 cm. Luas permukaan limas tersebut adalah...',
+        opts: ['260 cm²', '360 cm²', '460 cm²', '620 cm²'],
+        ans: 1,
+        exp: 'Luas alas = 10 × 10 = 100 cm². Luas 4 segitiga sisi tegak = 4 × (½ × 10 × 13) = 4 × 65 = 260 cm². Menggunakan LP = Luas alas + Jumlah luas sisi tegak: LP = 100 + 260 = 360 cm².'
+      },
+
+      // Nomor 9-12: Volume bangun ruang (prisma, tabung, bola, limas, dan kerucut)
+      {
+        q: '9. Volume sebuah prisma segitiga yang memiliki luas alas 35 cm² dan tinggi 12 cm adalah...',
+        opts: ['140 cm³', '210 cm³', '420 cm³', '840 cm³'],
+        ans: 2,
+        exp: 'Menggunakan rumus V = Luas alas × t: V = 35 × 12 = 420 cm³.'
+      },
+      {
+        q: '10. Sebuah tabung memiliki jari-jari 10 cm dan tinggi 14 cm (π = 22/7). Volume tabung tersebut adalah...',
+        opts: ['440 cm³', '880 cm³', '2.200 cm³', '4.400 cm³'],
+        ans: 3,
+        exp: 'Menggunakan rumus V = πr²t: V = (22/7) × 10² × 14 = (22/7) × 100 × 14 = 22 × 100 × 2 = 4.400 cm³.'
+      },
+      {
+        q: '11. Sebuah limas memiliki alas berbentuk persegi dengan panjang sisi 12 cm dan tinggi limas 10 cm. Volume limas tersebut adalah...',
+        opts: ['120 cm³', '480 cm³', '720 cm³', '1.440 cm³'],
+        ans: 1,
+        exp: 'Luas alas = 12 × 12 = 144 cm². Menggunakan rumus V = 1/3 × Luas alas × t: V = 1/3 × 144 × 10 = 48 × 10 = 480 cm³.'
+      },
+      {
+        q: '12. Sebuah kerucut memiliki jari-jari alas 7 cm dan tinggi 15 cm (π = 22/7). Volume kerucut tersebut adalah...',
+        opts: ['220 cm³', '440 cm³', '770 cm³', '2.310 cm³'],
+        ans: 2,
+        exp: 'Menggunakan rumus V = 1/3 × πr²t: V = 1/3 × (22/7) × 7² × 15 = 1/3 × (22/7) × 49 × 15 = 1/3 × 154 × 15 = 154 × 5 = 770 cm³.'
+      },
+
+      // Nomor 13-16: Penerapan luas permukaan dan volume dalam kehidupan sehari-hari
+      {
+        q: '13. Sebuah wadah es krim berbentuk kerucut dengan diameter 14 cm (r = 7 cm) dan tinggi 15 cm diisi penuh adonan es krim (π = 22/7). Volume adonan es krim tersebut adalah...',
+        opts: ['330 cm³', '770 cm³', '1.540 cm³', '2.310 cm³'],
+        ans: 1,
+        exp: 'Menggunakan V = 1/3 × πr²t: V = 1/3 × (22/7) × 7² × 15 = 22 × 7 × 5 = 770 cm³.'
+      },
+      {
+        q: '14. Sebuah tangki air berbentuk tabung tertutup berjari-jari 70 cm (7 dm) dan tinggi 100 cm (10 dm). Kapasitas air maksimal yang dapat ditampung tangki adalah... (1 dm³ = 1 liter, π = 22/7)',
+        opts: ['440 liter', '770 liter', '1.540 liter', '3.080 liter'],
+        ans: 2,
+        exp: 'Menggunakan V = πr²t: V = (22/7) × 7² × 10 = 22 × 7 × 10 = 1.540 dm³ = 1.540 liter.'
+      },
+      {
+        q: '15. Sebuah topi ulang tahun berbentuk kerucut tanpa alas memiliki jari-jari 7 cm dan garis pelukis (s) 25 cm (π = 22/7). Luas karton minimal untuk membuat 1 buah topi tersebut adalah...',
+        opts: ['154 cm²', '308 cm²', '550 cm²', '704 cm²'],
+        ans: 2,
+        exp: 'Luas selimut kerucut = πrs = (22/7) × 7 × 25 = 22 × 25 = 550 cm².'
+      },
+      {
+        q: '16. Kubah sebuah bangunan berbentuk setengah bola padat berjari-jari 7 m akan dicat seluruh permukaannya, termasuk bagian alas lingkarannya (π = 22/7). Luas permukaan total kubah tersebut adalah...',
+        opts: ['154 m²', '308 m²', '462 m²', '616 m²'],
+        ans: 2,
+        exp: 'Luas permukaan setengah bola lengkung = ½ × 4πr² = 2πr² = 2 × (22/7) × 7² = 308 m². Ditambah luas alas lingkaran = πr² = (22/7) × 7² = 154 m². Total LP = 308 + 154 = 462 m².'
+      },
+
+      // Nomor 17-20: Perubahan proporsional bangun ruang
+      {
+        q: '17. Jika panjang seluruh rusuk sebuah prisma diperbesar menjadi 3 kali semula (faktor skala k = 3), maka luas permukaan prisma tersebut berubah menjadi...',
+        opts: ['3 kali semula', '6 kali semula', '9 kali semula', '27 kali semula'],
+        ans: 2,
+        exp: 'Jika faktor skala panjang adalah k, maka luas permukaan berubah menjadi k² kali semula. Untuk k = 3, LP baru = 3² × LP awal = 9 kali semula.'
+      },
+      {
+        q: '18. Sebuah tabung memiliki volume 50 cm³. Jika jari-jari dan tinggi tabung tersebut diperbesar menjadi 2 kali ukuran semula, maka volume tabung yang baru adalah...',
+        opts: ['100 cm³', '200 cm³', '400 cm³', '800 cm³'],
+        ans: 2,
+        exp: 'Volume bangun ruang berubah menjadi k³ kali semula. Untuk k = 2, V baru = 2³ × 50 cm³ = 8 × 50 cm³ = 400 cm³.'
+      },
+      {
+        q: '19. Dua buah limas segiempat sebangun memiliki perbandingan panjang rusuk alas 1 : 4. Perbandingan volume kedua limas tersebut adalah...',
+        opts: ['1 : 4', '1 : 8', '1 : 16', '1 : 64'],
+        ans: 3,
+        exp: 'Perbandingan volume dua bangun ruang sebangun dengan skala panjang k = 4 adalah k³ = 1³ : 4³ = 1 : 64.'
+      },
+      {
+        q: '20. Apabila sebuah prisma segitiga diperbesar secara proporsional dengan faktor skala k = 2, pernyataan berikut yang BENAR mengenai besar sudut-sudut pada prisma tersebut adalah...',
+        opts: [
+          'Besar sudut menjadi 2 kali semula',
+          'Besar sudut menjadi 4 kali semula',
+          'Besar sudut tetap (tidak berubah)',
+          'Besar sudut berkurang setengahnya'
+        ],
+        ans: 2,
+        exp: 'Pada perubahan ukuran secara proporsional (sebangun), ukuran panjang berubah k kali, luas permukaan berubah k² kali, luas/volume berubah sesuai dimensinya, tetapi besar sudut selalu tetap.'
+      }
+    ];
+
+    const EvalEngine = {
+      currentIdx: 0,
+      userAnswers: new Array(EVAL_QUESTIONS.length).fill(null),
+      submitted: false,
+
+      init() {
+        this.render();
+      },
+
+      selectOption(optIdx) {
+        if (this.submitted) return;
+        AudioEngine.playSFX('click');
+        this.userAnswers[this.currentIdx] = optIdx;
+        this.render();
+      },
+
+      goTo(idx) {
+        AudioEngine.playSFX('click');
+        this.currentIdx = idx;
+        this.render();
+      },
+
+      submitExam() {
+        const unanswered = this.userAnswers.filter(a => a === null).length;
+        if (unanswered > 0) {
+          showToast(`Masih ada ${unanswered} soal yang belum dijawab. Lengkapi dulu ya!`);
+          const firstEmpty = this.userAnswers.findIndex(a => a === null);
+          this.goTo(firstEmpty);
+          return;
+        }
+        this.submitted = true;
+        AudioEngine.playSFX('correct');
+        this.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      resetExam() {
+        AudioEngine.playSFX('click');
+        this.currentIdx = 0;
+        this.userAnswers = new Array(EVAL_QUESTIONS.length).fill(null);
+        this.submitted = false;
+        this.render();
+      },
+
+      render() {
+        const box = document.getElementById('evalContainer');
+
+        if (this.submitted) {
+          let correctCount = 0;
+          EVAL_QUESTIONS.forEach((q, i) => {
+            if (this.userAnswers[i] === q.ans) correctCount++;
+          });
+          const wrongCount = EVAL_QUESTIONS.length - correctCount;
+          const score = Math.round((correctCount / EVAL_QUESTIONS.length) * 100);
+          let predikat = 'Perlu Bimbingan';
+          if (score >= 90) predikat = 'Sangat Baik (Istimewa)';
+          else if (score >= 80) predikat = 'Baik';
+          else if (score >= 70) predikat = 'Cukup (Tuntas)';
+
+          const studentName = document.getElementById('lkpdStudentName')?.value?.trim() || '-';
+          const studentClass = document.getElementById('lkpdStudentClass')?.value?.trim() || 'IX SMP';
+
+          AudioEngine.speak(`Evaluasi selesai. Nilai akhir kamu adalah ${score}, dengan predikat ${predikat}.`);
+
+          box.innerHTML = `
+            <div id="evalPrintableArea">
+              <div class="trophy-banner" style="margin-bottom:20px;">
+                <div style="font-size:3rem;">🎓</div>
+                <h2 style="color:#1e3a8a;">HASIL EVALUASI AKHIR — PETUALANGAN BANGUN RUANG</h2>
+                <p style="font-size:0.92rem;color:#475569;margin-top:4px;">
+                  <strong>Nama:</strong> ${studentName} • <strong>Kelas:</strong> ${studentClass} • <strong>SMP TQ Hidayatul Mubtadi-ien</strong>
+                </p>
+                <div style="font-size:2.6rem;font-weight:900;color:#ea580c;margin:6px 0;">Nilai: ${score} / 100</div>
+                <p style="font-size:1.05rem;font-weight:800;color:#6d28d9;">Predikat: ${predikat}</p>
+                <div style="display:flex;justify-content:center;gap:16px;margin:12px 0;font-weight:700;">
+                  <span style="color:#16a34a;">✅ Benar: ${correctCount} soal</span>
+                  <span style="color:#dc2626;">❌ Salah: ${wrongCount} soal</span>
+                </div>
+                <div class="no-print" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px;">
+                  <button type="button" class="btn btn-blue" onclick="window.print()">🖨️ CETAK HASIL EVALUASI</button>
+                  <button type="button" class="btn btn-primary" onclick="EvalEngine.resetExam()">🔄 ULANGI EVALUASI</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3 class="card-title">📖 Pembahasan Lengkap 20 Soal</h3>
+                ${EVAL_QUESTIONS.map((q, i) => {
+                  const uAns = this.userAnswers[i];
+                  const isRight = uAns === q.ans;
+                  return `
+                    <div style="border-bottom:1px solid #e2e8f0;padding:12px 0;">
+                      <div style="font-weight:800;color:#0f172a;">${q.q}</div>
+                      <div style="font-size:0.9rem;margin:4px 0;">
+                        Jawaban Kamu: <strong style="color:${isRight ? '#16a34a' : '#dc2626'};">${String.fromCharCode(65 + uAns)}. ${q.opts[uAns]} ${isRight ? '✅' : '❌'}</strong>
+                        ${!isRight ? `<br>Kunci Jawaban: <strong style="color:#16a34a;">${String.fromCharCode(65 + q.ans)}. ${q.opts[q.ans]}</strong>` : ''}
+                      </div>
+                      <div class="example-box" style="margin-top:6px;font-size:0.86rem;">
+                        <strong>Pembahasan:</strong> ${q.exp}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const q = EVAL_QUESTIONS[this.currentIdx];
+        const answeredCount = this.userAnswers.filter(a => a !== null).length;
+        const pct = Math.round((answeredCount / EVAL_QUESTIONS.length) * 100);
+
+        box.innerHTML = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong>Indikator Progres: ${answeredCount} dari ${EVAL_QUESTIONS.length} soal terjawab (${pct}%)</strong>
+              <span class="brand-badge">Soal Nomor ${this.currentIdx + 1} / ${EVAL_QUESTIONS.length}</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width:${pct}%"></div>
+            </div>
+
+            <div class="eval-nav-dots">
+              ${EVAL_QUESTIONS.map((_, idx) => `
+                <button type="button"
+                  class="eval-dot ${idx === this.currentIdx ? 'current' : (this.userAnswers[idx] !== null ? 'answered' : '')}"
+                  onclick="EvalEngine.goTo(${idx})">${idx + 1}</button>
+              `).join('')}
+            </div>
+
+            <div class="formula-box" style="margin-top:14px;font-size:1.05rem;font-weight:700;">
+              ${q.q}
+            </div>
+
+            <div style="margin-top:12px;">
+              ${q.opts.map((opt, idx) => {
+                const selected = this.userAnswers[this.currentIdx] === idx;
+                return `
+                  <button type="button" class="game-option-btn"
+                    style="${selected ? 'border-color:#1d4ed8;background:#dbeafe;' : ''}"
+                    onclick="EvalEngine.selectOption(${idx})">
+                    <span style="background:${selected ? '#1d4ed8' : '#e2e8f0'};color:${selected ? '#fff' : '#0f172a'};padding:4px 10px;border-radius:8px;">
+                      ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px;">
+              <button type="button" class="btn btn-outline" ${this.currentIdx === 0 ? 'disabled' : ''} onclick="EvalEngine.goTo(${this.currentIdx - 1})">
+                ⬅️ Sebelumnya
+              </button>
+
+              ${this.currentIdx < EVAL_QUESTIONS.length - 1
+                ? `<button type="button" class="btn btn-blue" onclick="EvalEngine.goTo(${this.currentIdx + 1})">Berikutnya ➡️</button>`
+                : `<button type="button" class="btn btn-primary" onclick="EvalEngine.submitExam()">🏁 KUMPULKAN & LIHAT NILAI</button>`
+              }
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /* ========================================================================
+       8. INISIALISASI SAAT HALAMAN SELESAI DIMUAT
+       ======================================================================== */
+    window.onload = function () {
+      AudioEngine.init();
+      updateScaleSim(2.0);
+      SimEngine.init();
+      switchPraktikum(1);
+      GameEngine.selectGame(1);
+      EvalEngine.init();
+      const dateInput = document.getElementById('lkpdDateInput');
+      if (dateInput) dateInput.valueAsDate = new Date();
+    };
+  </script>
+</body>
+</html>
